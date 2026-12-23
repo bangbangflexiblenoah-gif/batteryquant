@@ -1,0 +1,15 @@
+{
+  "market": "GB",
+  "series": "Intermittent Market Reference Price (IMRP) actuals, hourly",
+  "publisher": "Low Carbon Contracts Company (LCCC)",
+  "source_api": "https://dp.lowcarboncontracts.uk/api/3/action/datastore_search?resource_id=d0e58993-d8b2-4ab5-90e0-518b1e7b2f1e",
+  "dataset_page": "https://dp.lowcarboncontracts.uk/dataset/imrp-actuals",
+  "description_from_publisher": "This dataset includes the actual Intermittent Market Reference Price (IMRP) by date and hourly period. The IMRP is the GB Day Ahead Hourly Price published by the Intermittent Day Ahead Indices. The IMRP is calculated as a weighted average across the Day Ahead Indices.\r\n\r\nThis dataset is updated daily.",
+  "licence": "UK Open Government Licence (OGL)",
+  "attribution": "Contains public sector information licensed under the Open Government Licence v3.0. Source: Low Carbon Contracts Company, IMRP actuals.",
+  "rows": 91849,
+  "unit": "GBP/MWh",
+  "file": "gb_imrp_actuals.csv",
+  "sha256": "d914b8826b17141f31be047ff60353eca9910236bd4c87c1e51aef5e9d8bcd87",
+  "retrieved_utc": "2026-12-23T11:22:42+00:00"
+}

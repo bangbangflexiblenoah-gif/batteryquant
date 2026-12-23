@@ -1,0 +1,115 @@
+{
+  "market": "DE",
+  "dev_period": [
+    "2025-01-01",
+    "2025-12-31"
+  ],
+  "selection_rule": "lowest mean daily MAE on dev period",
+  "models": {
+    "ridge": {
+      "alpha": 10.0
+    },
+    "lgbm": {
+      "num_leaves": 31,
+      "learning_rate": 0.05,
+      "n_estimators": 400,
+      "min_child_samples": 40
+    }
+  },
+  "candidates": [
+    {
+      "model": "naive_d1",
+      "params": {},
+      "mae": 25.974195428826686,
+      "seconds": 0
+    },
+    {
+      "model": "naive_d7",
+      "params": {},
+      "mae": 32.8107890559857,
+      "seconds": 0
+    },
+    {
+      "model": "median4w",
+      "params": {},
+      "mae": 27.26588400089339,
+      "seconds": 0
+    },
+    {
+      "model": "ridge",
+      "params": {
+        "alpha": 0.1
+      },
+      "mae": 21.75613908760539,
+      "seconds": 3.2
+    },
+    {
+      "model": "ridge",
+      "params": {
+        "alpha": 1.0
+      },
+      "mae": 21.71194187462594,
+      "seconds": 0.7
+    },
+    {
+      "model": "ridge",
+      "params": {
+        "alpha": 10.0
+      },
+      "mae": 21.532275137752443,
+      "seconds": 0.9
+    },
+    {
+      "model": "ridge",
+      "params": {
+        "alpha": 100.0
+      },
+      "mae": 21.701654864988267,
+      "seconds": 0.8
+    },
+    {
+      "model": "lgbm",
+      "params": {
+        "num_leaves": 15,
+        "learning_rate": 0.05,
+        "n_estimators": 400,
+        "min_child_samples": 40
+      },
+      "mae": 22.26174407051624,
+      "seconds": 3.5
+    },
+    {
+      "model": "lgbm",
+      "params": {
+        "num_leaves": 15,
+        "learning_rate": 0.03,
+        "n_estimators": 800,
+        "min_child_samples": 40
+      },
+      "mae": 22.356829709642625,
+      "seconds": 6.8
+    },
+    {
+      "model": "lgbm",
+      "params": {
+        "num_leaves": 31,
+        "learning_rate": 0.05,
+        "n_estimators": 400,
+        "min_child_samples": 40
+      },
+      "mae": 22.22420800173568,
+      "seconds": 5.4
+    },
+    {
+      "model": "lgbm",
+      "params": {
+        "num_leaves": 31,
+        "learning_rate": 0.03,
+        "n_estimators": 800,
+        "min_child_samples": 40
+      },
+      "mae": 22.370923188184037,
+      "seconds": 10.1
+    }
+  ]
+}

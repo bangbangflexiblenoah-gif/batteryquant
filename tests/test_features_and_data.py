@@ -1,0 +1,89 @@
+import numpy as np
+import pandas as pd
+import pytest
+
+from batteryquant.data import complete_days, load_gb, load_market
+from batteryquant.features import build_features, grid_to_periods, to_grid
+from batteryquant.forecast import make_forecaster
+from batteryquant.synthetic import STRUCTURES, calibrated
+
+
+def _toy_prices(days=60, seed=0):
+    rng = np.random.default_rng(seed)
+    idx = pd.date_range("2025-01-01", periods=days * 24, freq="h", tz="UTC")
+    p = 60 + 30 * np.sin(2 * np.pi * (idx.hour - 6) / 24) + rng.normal(0, 5, len(idx))
+    df = pd.DataFrame({"start_utc": idx, "price": p})
+    df["delivery_date"] = df["start_utc"].dt.tz_localize(None).dt.normalize()
+    df["local_hour"] = df["start_utc"].dt.hour
+    df["period"] = df.groupby("delivery_date").cumcount() + 1
+    df["market"] = "GB"
+    return df
+
+
+def test_no_feature_uses_the_target_day():
+    """Changing every price on day D must not change any feature row for day D."""
+    df = _toy_prices()
+    X1 = build_features(to_grid(df))
+    D = pd.Timestamp("2025-02-10")
+    df2 = df.copy()
+    df2.loc[df2["delivery_date"] == D, "price"] += 1000
+    X2 = build_features(to_grid(df2))
+    cols = [c for c in X1.columns if c not in ("y",)]
+    a = X1[X1["delivery_date"] == D][cols].reset_index(drop=True)
+    b = X2[X2["delivery_date"] == D][cols].reset_index(drop=True)
+    pd.testing.assert_frame_equal(a, b)
+    # and the target does change, so the test is not vacuous
+    assert not np.allclose(X1[X1["delivery_date"] == D]["y"], X2[X2["delivery_date"] == D]["y"])
+
+
+def test_monthly_models_never_train_on_the_scored_month():
+    df = _toy_prices(days=120)
+    X = build_features(to_grid(df))
+    days = pd.date_range("2025-04-01", "2025-04-20")
+    fc = make_forecaster("ridge", alpha=1.0, train_days=60)
+    a = fc.predict_days(X, days)
+    X2 = X.copy()
+    X2.loc[X2["delivery_date"] >= "2025-04-01", "y"] += 500   # poison April targets
+    b = make_forecaster("ridge", alpha=1.0, train_days=60).predict_days(X2, days)
+    pd.testing.assert_frame_equal(a, b)
+
+
+def test_grid_mapping_on_clock_change_days():
+    gb = complete_days(load_gb())
+    for day, n in (("2025-03-30", 23), ("2025-10-26", 25)):
+        g = gb[gb["delivery_date"] == day]
+        assert len(g) == n
+        mapped = grid_to_periods(g, np.arange(24))
+        assert len(mapped) == n
+    autumn = gb[gb["delivery_date"] == "2025-10-26"]
+    assert list(autumn["local_hour"])[:3] == [0, 1, 1]  # 01:00 occurs twice
+
+
+def test_gb_raw_snapshot_is_clean():
+    gb = load_gb()
+    assert not gb.duplicated(["delivery_date", "period"]).any()
+    assert gb["price"].notna().all()
+    assert gb["start_utc"].is_unique
+    for y, n in ((2024, 8784), (2025, 8760)):
+        assert (gb["delivery_date"].dt.year == y).sum() == n
+
+
+def test_de_hourly_index_unique():
+    de = load_market("DE")
+    assert de["start_utc"].is_unique
+    assert set(de.groupby("delivery_date").size().unique()) <= {23, 24, 25} | set(range(1, 23))
+
+
+@pytest.mark.parametrize("kind", STRUCTURES)
+def test_synthetic_hits_target_mae(kind):
+    A = to_grid(_toy_prices())
+    F, s, mae = calibrated(A, kind, 4.0)
+    assert F is not None
+    assert mae == pytest.approx(4.0, rel=1e-3)
+
+
+def test_level_error_keeps_hour_ranking():
+    A = to_grid(_toy_prices())
+    F, _, _ = calibrated(A, "level", 10.0)
+    for d in A.index[:10]:
+        assert (A.loc[d].rank().to_numpy() == F.loc[d].rank().to_numpy()).all()

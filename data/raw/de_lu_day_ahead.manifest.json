@@ -1,0 +1,13 @@
+{
+  "market": "DE-LU",
+  "series": "Day-ahead auction price, bidding zone DE-LU (hourly until 2025-09-30, 15-minute from 2025-10-01)",
+  "publisher": "Bundesnetzagentur | SMARD.de, served by Fraunhofer ISE Energy-Charts API",
+  "source_api": "https://api.energy-charts.info/price?bzn=DE-LU",
+  "licence": "CC BY 4.0 (creativecommons.org/licenses/by/4.0) from Bundesnetzagentur | SMARD.de",
+  "attribution": "Day-ahead prices: Bundesnetzagentur | SMARD.de (CC BY 4.0), via Energy-Charts (Fraunhofer ISE).",
+  "rows": 75963,
+  "unit": "EUR/MWh",
+  "file": "de_lu_day_ahead.csv",
+  "sha256": "e9b08be87ab464b620c5d01bb4206c82b563f54322e0b469d7287f50d8b39f8d",
+  "retrieved_utc": "2026-12-23T11:26:13+00:00"
+}

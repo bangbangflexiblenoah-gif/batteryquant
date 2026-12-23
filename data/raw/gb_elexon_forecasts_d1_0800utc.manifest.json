@@ -1,0 +1,13 @@
+{
+  "market": "GB",
+  "series": "Elexon BMRS WINDFOR national wind generation forecast (hourly, MW), latest publication at or before 08:00 UTC on D-1",
+  "publisher": "Elexon (BMRS), Insights Solution API",
+  "source_api": "https://data.elexon.co.uk/bmrs/api/v1/forecast/generation/wind/history?publishTime=<D-1>T08:00Z",
+  "note": "Day-ahead demand forecast history was checked but publications before 08:00 UTC on D-1 only cover about 10 of the 48 periods of D, so demand is not used.",
+  "licence": "BMRS data, Elexon licence terms (https://www.elexon.co.uk/data/balancing-mechanism-reporting-agent/copyright-licence-bmrs-data/)",
+  "attribution": "Contains BMRS data © Elexon Limited copyright and database right.",
+  "unit": "MW",
+  "file": "gb_elexon_forecasts_d1_0800utc.csv",
+  "sha256": "c19b11e682e9755f1aaacf688b14ca00bb12b11cc558897c6ba05c31d6351631",
+  "retrieved_utc": "2026-12-23T11:52:41+00:00"
+}
