@@ -1,6 +1,6 @@
 # Handoff
 
-State on 2026-12-23. Owner: Yinuo (Noah) Huang. Repository is private; making it public and choosing a licence are the owner's decisions.
+State on 2026-12-23. Owner: Yinuo (Noah) Huang. Repository made public on 2026-12-23 at the owner's request; code under MIT, data under source licences.
 
 ## Done
 - Data snapshots with manifests (GB IMRP, DE-LU day-ahead, Elexon D-1 wind forecasts). NESO wind archive dropped for leakage.

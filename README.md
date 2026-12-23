@@ -84,6 +84,10 @@ python -m venv .venv
 
 `scripts/fetch_prices.py all` refreshes the raw data; new snapshots will differ from the committed ones because the sources update daily.
 
+## Licence
+
+Code: MIT (see `LICENSE`). Data files in `data/raw/` and derived results remain under their sources' licences below.
+
 ## Attribution
 
 Contains public sector information licensed under the Open Government Licence v3.0. Source: Low Carbon Contracts Company, IMRP actuals. Contains BMRS data © Elexon Limited copyright and database right. DE-LU day-ahead prices: Bundesnetzagentur | SMARD.de (CC BY 4.0), via Energy-Charts (Fraunhofer ISE).
