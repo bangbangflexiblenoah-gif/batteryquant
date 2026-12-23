@@ -63,7 +63,7 @@ Assumptions: price-taker, every bid clears at the reference price, no fees, netw
 - A2 asks which daily error measure best explains daily regret (R² of a linear fit). The headline uses fits within each model (median over models), because pooling across models adds a between-model component. Regret is fitted both divided by the day's spread and in pounds, with all days and without the lowest-spread 10%, and with rank correlation plus shape MAE together.
 - A3 (`scripts/run_synthetic.py`) builds controlled forecasts from actual prices with five error structures (level, independent noise, AR(1) noise with rho 0.8, damped, timing), each calibrated by bisection to the same MAE, and compares their capture. Random structures use seeds 1-5; the figure shows the range. Damped and timing have a ceiling (GB: 18.5 and 7.9; DE: above 20 and 14.2), so comparisons above it are missing for those structures. The level structure leaves the hour order unchanged and works as a sanity check. Because the forecasts are built from true prices, the captures are upper bounds for a real forecaster with the same MAE.
 - Uncertainty: paired moving-block bootstrap over days (7-day blocks, 4,000 resamples, percentile 95% interval) for differences in daily net revenue between models.
-- Volatile days: the top 10% of days by actual daily spread.
+- Volatile days: the top 10% of days by actual daily spread, with the threshold set separately in 2025 and 2026. 2025 was used to choose model settings, so 2026 is the figure to quote.
 
 ## 6. Known limits
 

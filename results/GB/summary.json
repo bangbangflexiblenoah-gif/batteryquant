@@ -486,6 +486,28 @@
       "r2abs_mae": 0.05722452276969525
     },
     {
+      "model": "naive_d7",
+      "days": "2025 only",
+      "n": 365,
+      "r2rel_rank": 0.3384375643618389,
+      "r2rel_mae": 0.0026448192830496042,
+      "r2rel_shape": 0.012508887549901426,
+      "r2rel_rank_plus_shape": 0.34070914324756696,
+      "r2abs_rank": 0.35809890509105735,
+      "r2abs_mae": 0.05263052657988776
+    },
+    {
+      "model": "naive_d7",
+      "days": "2026 only",
+      "n": 355,
+      "r2rel_rank": 0.4750826615104341,
+      "r2rel_mae": 0.009917745593473581,
+      "r2rel_shape": 0.06314124041052482,
+      "r2rel_rank_plus_shape": 0.47508294068165424,
+      "r2abs_rank": 0.3108405468636465,
+      "r2abs_mae": 0.06765403317612206
+    },
+    {
       "model": "median4w",
       "days": "all days",
       "n": 720,
@@ -506,6 +528,28 @@
       "r2rel_rank_plus_shape": 0.3983775994379738,
       "r2abs_rank": 0.31828047455283826,
       "r2abs_mae": 0.0926558566206257
+    },
+    {
+      "model": "median4w",
+      "days": "2025 only",
+      "n": 365,
+      "r2rel_rank": 0.3065735983565844,
+      "r2rel_mae": 4.517186541042051e-05,
+      "r2rel_shape": 0.010040942542487774,
+      "r2rel_rank_plus_shape": 0.3088794560375516,
+      "r2abs_rank": 0.31091003012151275,
+      "r2abs_mae": 0.04477554842489295
+    },
+    {
+      "model": "median4w",
+      "days": "2026 only",
+      "n": 355,
+      "r2rel_rank": 0.45888537568744203,
+      "r2rel_mae": 0.04237262302150513,
+      "r2rel_shape": 0.04759364834328883,
+      "r2rel_rank_plus_shape": 0.4589096439513377,
+      "r2abs_rank": 0.333690271286913,
+      "r2abs_mae": 0.13985488749893038
     },
     {
       "model": "naive_d1",
@@ -530,6 +574,28 @@
       "r2abs_mae": 0.21885821673649408
     },
     {
+      "model": "naive_d1",
+      "days": "2025 only",
+      "n": 365,
+      "r2rel_rank": 0.4582125137813655,
+      "r2rel_mae": 0.0859323067478589,
+      "r2rel_shape": 0.08032126111819493,
+      "r2rel_rank_plus_shape": 0.458248941646213,
+      "r2abs_rank": 0.3414099059015695,
+      "r2abs_mae": 0.28517314863023036
+    },
+    {
+      "model": "naive_d1",
+      "days": "2026 only",
+      "n": 355,
+      "r2rel_rank": 0.46948444773760656,
+      "r2rel_mae": 0.08490773443240585,
+      "r2rel_shape": 0.06806439157035526,
+      "r2rel_rank_plus_shape": 0.4708352578397892,
+      "r2abs_rank": 0.42422903029459225,
+      "r2abs_mae": 0.21123264018867216
+    },
+    {
       "model": "ridge",
       "days": "all days",
       "n": 720,
@@ -550,6 +616,28 @@
       "r2rel_rank_plus_shape": 0.37683785757927213,
       "r2abs_rank": 0.20316241297877446,
       "r2abs_mae": 0.15456486719450813
+    },
+    {
+      "model": "ridge",
+      "days": "2025 only",
+      "n": 365,
+      "r2rel_rank": 0.3520410229472779,
+      "r2rel_mae": 0.058995037133492856,
+      "r2rel_shape": 0.07645714962602468,
+      "r2rel_rank_plus_shape": 0.35625593942441636,
+      "r2abs_rank": 0.15678199989988006,
+      "r2abs_mae": 0.20479157667298697
+    },
+    {
+      "model": "ridge",
+      "days": "2026 only",
+      "n": 355,
+      "r2rel_rank": 0.39860073341771063,
+      "r2rel_mae": 0.018441223549802932,
+      "r2rel_shape": 0.01795080393367443,
+      "r2rel_rank_plus_shape": 0.40540042794700437,
+      "r2abs_rank": 0.3212523072089808,
+      "r2abs_mae": 0.121911385326127
     },
     {
       "model": "lgbm",
@@ -574,6 +662,28 @@
       "r2abs_mae": 0.10402100169687312
     },
     {
+      "model": "lgbm",
+      "days": "2025 only",
+      "n": 365,
+      "r2rel_rank": 0.35117699243935274,
+      "r2rel_mae": 0.02276446437885271,
+      "r2rel_shape": 0.031489031233529974,
+      "r2rel_rank_plus_shape": 0.3512117365156586,
+      "r2abs_rank": 0.3402429124281706,
+      "r2abs_mae": 0.06785541248838511
+    },
+    {
+      "model": "lgbm",
+      "days": "2026 only",
+      "n": 355,
+      "r2rel_rank": 0.3888037779504423,
+      "r2rel_mae": 0.021592487518938608,
+      "r2rel_shape": 0.03962830316353061,
+      "r2rel_rank_plus_shape": 0.3888040871877223,
+      "r2abs_rank": 0.2717205169623299,
+      "r2abs_mae": 0.13320923923097117
+    },
+    {
       "model": "ridge_exo",
       "days": "all days",
       "n": 720,
@@ -596,6 +706,28 @@
       "r2abs_mae": 0.18110893343558343
     },
     {
+      "model": "ridge_exo",
+      "days": "2025 only",
+      "n": 365,
+      "r2rel_rank": 0.30885294826434206,
+      "r2rel_mae": 0.06703692956201635,
+      "r2rel_shape": 0.07255075017901624,
+      "r2rel_rank_plus_shape": 0.32197089635672427,
+      "r2abs_rank": 0.14919642371176034,
+      "r2abs_mae": 0.21943040343689535
+    },
+    {
+      "model": "ridge_exo",
+      "days": "2026 only",
+      "n": 355,
+      "r2rel_rank": 0.34280354899046805,
+      "r2rel_mae": 8.053578091526958e-05,
+      "r2rel_shape": 0.003308293889760172,
+      "r2rel_rank_plus_shape": 0.348225306416055,
+      "r2abs_rank": 0.24175728884572922,
+      "r2abs_mae": 0.1359583106208171
+    },
+    {
       "model": "lgbm_exo",
       "days": "all days",
       "n": 720,
@@ -616,9 +748,47 @@
       "r2rel_rank_plus_shape": 0.29504607100772684,
       "r2abs_rank": 0.22215146986293333,
       "r2abs_mae": 0.12857952257491423
+    },
+    {
+      "model": "lgbm_exo",
+      "days": "2025 only",
+      "n": 365,
+      "r2rel_rank": 0.18593482880880985,
+      "r2rel_mae": 0.0006029775660347791,
+      "r2rel_shape": 0.0018349677249922536,
+      "r2rel_rank_plus_shape": 0.18656573512951524,
+      "r2abs_rank": 0.11856030340155432,
+      "r2abs_mae": 0.035995071815356994
+    },
+    {
+      "model": "lgbm_exo",
+      "days": "2026 only",
+      "n": 355,
+      "r2rel_rank": 0.3671891729310792,
+      "r2rel_mae": 0.030239523024328974,
+      "r2rel_shape": 0.032537365831304954,
+      "r2rel_rank_plus_shape": 0.36788466706263623,
+      "r2abs_rank": 0.24899267320912133,
+      "r2abs_mae": 0.1877649563187297
     }
   ],
   "a2_within_model_median": {
+    "2025 only": {
+      "r2rel_rank": 0.3384375643618389,
+      "r2rel_mae": 0.02276446437885271,
+      "r2rel_shape": 0.031489031233529974,
+      "r2rel_rank_plus_shape": 0.34070914324756696,
+      "r2abs_rank": 0.31091003012151275,
+      "r2abs_mae": 0.06785541248838511
+    },
+    "2026 only": {
+      "r2rel_rank": 0.39860073341771063,
+      "r2rel_mae": 0.021592487518938608,
+      "r2rel_shape": 0.03962830316353061,
+      "r2rel_rank_plus_shape": 0.40540042794700437,
+      "r2abs_rank": 0.3108405468636465,
+      "r2abs_mae": 0.1359583106208171
+    },
     "all days": {
       "r2rel_rank": 0.371365812400712,
       "r2rel_mae": 0.020648851495406073,
@@ -2579,152 +2749,336 @@
     }
   ],
   "c_volatile": {
-    "spread_threshold": 118.621,
-    "n_days": 72,
+    "by_period": {
+      "dev_2025": {
+        "spread_threshold": 99.02400000000003,
+        "n_days": 37
+      },
+      "test_2026": {
+        "spread_threshold": 133.77200000000002,
+        "n_days": 36
+      }
+    },
     "table": [
       {
+        "period": "dev_2025",
         "volatile": false,
         "forecast": "lgbm",
-        "net": 34212.3478,
-        "pf": 47557.8247,
-        "days": 648,
-        "capture": 0.71938420261682,
-        "share_of_pf_value": 0.7154748835482706
+        "net": 16148.24505,
+        "pf": 22304.48799,
+        "days": 328,
+        "share_of_pf_value": 0.7179010061361063,
+        "capture": 0.7239908424367287
       },
       {
+        "period": "dev_2025",
         "volatile": false,
         "forecast": "lgbm_exo",
-        "net": 36941.77157,
-        "pf": 47557.8247,
-        "days": 648,
-        "capture": 0.7767758892050418,
-        "share_of_pf_value": 0.7154748835482706
+        "net": 17762.06194,
+        "pf": 22304.48799,
+        "days": 328,
+        "share_of_pf_value": 0.7179010061361063,
+        "capture": 0.7963447512430434
       },
       {
+        "period": "dev_2025",
         "volatile": false,
         "forecast": "median4w",
-        "net": 32556.30437,
-        "pf": 47557.8247,
-        "days": 648,
-        "capture": 0.6845625210019332,
-        "share_of_pf_value": 0.7154748835482706
+        "net": 15021.8461,
+        "pf": 22304.48799,
+        "days": 328,
+        "share_of_pf_value": 0.7179010061361063,
+        "capture": 0.6734898423462982
       },
       {
+        "period": "dev_2025",
         "volatile": false,
         "forecast": "naive_d1",
-        "net": 29829.89919,
-        "pf": 47557.8247,
-        "days": 648,
-        "capture": 0.6272343064084679,
-        "share_of_pf_value": 0.7154748835482706
+        "net": 13857.83149,
+        "pf": 22304.48799,
+        "days": 328,
+        "share_of_pf_value": 0.7179010061361063,
+        "capture": 0.6213023807680779
       },
       {
+        "period": "dev_2025",
         "volatile": false,
         "forecast": "naive_d7",
-        "net": 30889.05167,
-        "pf": 47557.8247,
-        "days": 648,
-        "capture": 0.6495051416849182,
-        "share_of_pf_value": 0.7154748835482706
+        "net": 14085.49488,
+        "pf": 22304.48799,
+        "days": 328,
+        "share_of_pf_value": 0.7179010061361063,
+        "capture": 0.6315094471711296
       },
       {
+        "period": "dev_2025",
         "volatile": false,
         "forecast": "perfect",
-        "net": 47557.8247,
-        "pf": 47557.8247,
-        "days": 648,
-        "capture": 1.0,
-        "share_of_pf_value": 0.7154748835482706
+        "net": 22304.48799,
+        "pf": 22304.48799,
+        "days": 328,
+        "share_of_pf_value": 0.7179010061361063,
+        "capture": 1.0
       },
       {
+        "period": "dev_2025",
         "volatile": false,
         "forecast": "ridge",
-        "net": 34879.29524,
-        "pf": 47557.8247,
-        "days": 648,
-        "capture": 0.7334081291569251,
-        "share_of_pf_value": 0.7154748835482706
+        "net": 16084.17503,
+        "pf": 22304.48799,
+        "days": 328,
+        "share_of_pf_value": 0.7179010061361063,
+        "capture": 0.7211183254783156
       },
       {
+        "period": "dev_2025",
         "volatile": false,
         "forecast": "ridge_exo",
-        "net": 37311.61497,
-        "pf": 47557.8247,
-        "days": 648,
-        "capture": 0.7845525989753691,
-        "share_of_pf_value": 0.7154748835482706
+        "net": 17687.47097,
+        "pf": 22304.48799,
+        "days": 328,
+        "share_of_pf_value": 0.7179010061361063,
+        "capture": 0.7930005377361723
       },
       {
+        "period": "dev_2025",
         "volatile": true,
         "forecast": "lgbm",
-        "net": 16220.64505,
-        "pf": 18912.46768,
-        "days": 72,
-        "capture": 0.8576694128156204,
-        "share_of_pf_value": 0.2845251164517294
+        "net": 7739.19832,
+        "pf": 8764.54214,
+        "days": 37,
+        "share_of_pf_value": 0.28209899386389375,
+        "capture": 0.8830122779237388
       },
       {
+        "period": "dev_2025",
         "volatile": true,
         "forecast": "lgbm_exo",
-        "net": 16445.64732,
-        "pf": 18912.46768,
-        "days": 72,
-        "capture": 0.8695664467620652,
-        "share_of_pf_value": 0.2845251164517294
+        "net": 7950.74156,
+        "pf": 8764.54214,
+        "days": 37,
+        "share_of_pf_value": 0.28209899386389375,
+        "capture": 0.907148534743653
       },
       {
+        "period": "dev_2025",
         "volatile": true,
         "forecast": "median4w",
-        "net": 15438.18838,
-        "pf": 18912.46768,
-        "days": 72,
-        "capture": 0.8162968810424425,
-        "share_of_pf_value": 0.2845251164517294
+        "net": 7330.767510000001,
+        "pf": 8764.54214,
+        "days": 37,
+        "share_of_pf_value": 0.28209899386389375,
+        "capture": 0.8364119189459451
       },
       {
+        "period": "dev_2025",
         "volatile": true,
         "forecast": "naive_d1",
-        "net": 15175.39976,
-        "pf": 18912.46768,
-        "days": 72,
-        "capture": 0.8024018873035821,
-        "share_of_pf_value": 0.2845251164517294
+        "net": 6257.85724,
+        "pf": 8764.54214,
+        "days": 37,
+        "share_of_pf_value": 0.28209899386389375,
+        "capture": 0.7139970508487966
       },
       {
+        "period": "dev_2025",
         "volatile": true,
         "forecast": "naive_d7",
-        "net": 15204.21415,
-        "pf": 18912.46768,
-        "days": 72,
-        "capture": 0.803925453159056,
-        "share_of_pf_value": 0.2845251164517294
+        "net": 7500.6356,
+        "pf": 8764.54214,
+        "days": 37,
+        "share_of_pf_value": 0.28209899386389375,
+        "capture": 0.8557932040475077
       },
       {
+        "period": "dev_2025",
         "volatile": true,
         "forecast": "perfect",
-        "net": 18912.46768,
-        "pf": 18912.46768,
-        "days": 72,
-        "capture": 1.0,
-        "share_of_pf_value": 0.2845251164517294
+        "net": 8764.54214,
+        "pf": 8764.54214,
+        "days": 37,
+        "share_of_pf_value": 0.28209899386389375,
+        "capture": 1.0
       },
       {
+        "period": "dev_2025",
         "volatile": true,
         "forecast": "ridge",
-        "net": 15575.49135,
-        "pf": 18912.46768,
-        "days": 72,
-        "capture": 0.8235567993314344,
-        "share_of_pf_value": 0.2845251164517294
+        "net": 6824.89581,
+        "pf": 8764.54214,
+        "days": 37,
+        "share_of_pf_value": 0.28209899386389375,
+        "capture": 0.7786939352886721
       },
       {
+        "period": "dev_2025",
         "volatile": true,
         "forecast": "ridge_exo",
-        "net": 16474.01289,
-        "pf": 18912.46768,
-        "days": 72,
-        "capture": 0.8710662811824036,
-        "share_of_pf_value": 0.2845251164517294
+        "net": 7301.30602,
+        "pf": 8764.54214,
+        "days": 37,
+        "share_of_pf_value": 0.28209899386389375,
+        "capture": 0.8330504780937708
+      },
+      {
+        "period": "test_2026",
+        "volatile": false,
+        "forecast": "lgbm",
+        "net": 18538.89646,
+        "pf": 25739.99887,
+        "days": 319,
+        "share_of_pf_value": 0.7270926863631818,
+        "capture": 0.7202368793266385
+      },
+      {
+        "period": "test_2026",
+        "volatile": false,
+        "forecast": "lgbm_exo",
+        "net": 19461.03684,
+        "pf": 25739.99887,
+        "days": 319,
+        "share_of_pf_value": 0.7270926863631818,
+        "capture": 0.7560620704875735
+      },
+      {
+        "period": "test_2026",
+        "volatile": false,
+        "forecast": "median4w",
+        "net": 17878.05343,
+        "pf": 25739.99887,
+        "days": 319,
+        "share_of_pf_value": 0.7270926863631818,
+        "capture": 0.6945631008102682
+      },
+      {
+        "period": "test_2026",
+        "volatile": false,
+        "forecast": "naive_d1",
+        "net": 16911.45548,
+        "pf": 25739.99887,
+        "days": 319,
+        "share_of_pf_value": 0.7270926863631818,
+        "capture": 0.6570107312518308
+      },
+      {
+        "period": "test_2026",
+        "volatile": false,
+        "forecast": "naive_d7",
+        "net": 17096.66574,
+        "pf": 25739.99887,
+        "days": 319,
+        "share_of_pf_value": 0.7270926863631818,
+        "capture": 0.6642061573641398
+      },
+      {
+        "period": "test_2026",
+        "volatile": false,
+        "forecast": "perfect",
+        "net": 25739.99887,
+        "pf": 25739.99887,
+        "days": 319,
+        "share_of_pf_value": 0.7270926863631818,
+        "capture": 1.0
+      },
+      {
+        "period": "test_2026",
+        "volatile": false,
+        "forecast": "ridge",
+        "net": 19177.93948,
+        "pf": 25739.99887,
+        "days": 319,
+        "share_of_pf_value": 0.7270926863631818,
+        "capture": 0.7450637265703968
+      },
+      {
+        "period": "test_2026",
+        "volatile": false,
+        "forecast": "ridge_exo",
+        "net": 20233.03178,
+        "pf": 25739.99887,
+        "days": 319,
+        "share_of_pf_value": 0.7270926863631818,
+        "capture": 0.7860541052152735
+      },
+      {
+        "period": "test_2026",
+        "volatile": true,
+        "forecast": "lgbm",
+        "net": 8006.65302,
+        "pf": 9661.26338,
+        "days": 36,
+        "share_of_pf_value": 0.27290731363681814,
+        "capture": 0.8287376821311748
+      },
+      {
+        "period": "test_2026",
+        "volatile": true,
+        "forecast": "lgbm_exo",
+        "net": 8213.57855,
+        "pf": 9661.26338,
+        "days": 36,
+        "share_of_pf_value": 0.27290731363681814,
+        "capture": 0.8501557432957593
+      },
+      {
+        "period": "test_2026",
+        "volatile": true,
+        "forecast": "median4w",
+        "net": 7763.82571,
+        "pf": 9661.26338,
+        "days": 36,
+        "share_of_pf_value": 0.27290731363681814,
+        "capture": 0.8036035665968978
+      },
+      {
+        "period": "test_2026",
+        "volatile": true,
+        "forecast": "naive_d1",
+        "net": 7978.15474,
+        "pf": 9661.26338,
+        "days": 36,
+        "share_of_pf_value": 0.27290731363681814,
+        "capture": 0.8257879354076775
+      },
+      {
+        "period": "test_2026",
+        "volatile": true,
+        "forecast": "naive_d7",
+        "net": 7410.4696,
+        "pf": 9661.26338,
+        "days": 36,
+        "share_of_pf_value": 0.27290731363681814,
+        "capture": 0.7670290425308744
+      },
+      {
+        "period": "test_2026",
+        "volatile": true,
+        "forecast": "perfect",
+        "net": 9661.26338,
+        "pf": 9661.26338,
+        "days": 36,
+        "share_of_pf_value": 0.27290731363681814,
+        "capture": 1.0
+      },
+      {
+        "period": "test_2026",
+        "volatile": true,
+        "forecast": "ridge",
+        "net": 8367.77627,
+        "pf": 9661.26338,
+        "days": 36,
+        "share_of_pf_value": 0.27290731363681814,
+        "capture": 0.8661161528131324
+      },
+      {
+        "period": "test_2026",
+        "volatile": true,
+        "forecast": "ridge_exo",
+        "net": 8563.81909,
+        "pf": 9661.26338,
+        "days": 36,
+        "share_of_pf_value": 0.27290731363681814,
+        "capture": 0.8864077867629773
       }
     ]
   }

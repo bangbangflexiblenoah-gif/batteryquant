@@ -65,12 +65,12 @@ li{margin:0 0 10px}
 <p>整天平移不改变小时顺序，几乎不损失，这一档主要用来检查程序。最值得引用的是自相关噪声那一行：真实预测误差在相邻小时之间是相关的，它保留约六成收益。小时间独立的噪声最不现实，只剩个位数。这些合成预测是从真实价格造出来的，所以数字是上限。</p>
 
 <h2>逐日看：MAE 解释不了“丢了价差的几成”</h2>
-<p>每个模型分开拟合后取中位数，小时排序相关能解释“收益损失 ÷ 当天价差”变化的 37%（德国 35%），MAE 只有 2%（德国 5%）。换成损失的英镑绝对值，MAE 能解释 14%（德国 22%），因为大误差和大价差常出现在同一天。所以面试时的准确说法是：MAE 和亏多少钱有关，但电池需要的是把贵的小时和便宜的小时排对。</p>
+<p>每个模型分开拟合后取中位数，2026 年小时排序相关能解释“收益损失 ÷ 当天价差”变化的 40%（德国 37%），MAE 只有 2%（德国 4%）。换成损失的英镑绝对值，MAE 能解释 14%（德国 22%）。这个现象 Maciejowska 等人（arXiv 2511.13616）已在德国数据上发表过，这里是英国数据的复现。面试时的准确说法是：MAE 和亏多少钱有关，但电池需要的是把贵的小时和便宜的小时排对。</p>
 
 <h2>另外三条结果</h2>
 <ul>
-<li><b>损耗越贵，预测越要紧。</b>损耗成本从 £0 到 £40/MWh，最佳模型的捕获率从 85% 掉到 57%。按预测调度的电池普遍比完全预知循环得更多（2026 年岭回归每天 1.42 次对 1.30 次），多付的磨损花在了不该做的交易上。</li>
-<li><b>价差最大的 10% 天数占了完全预知收益的 29%。</b>这些天各模型捕获率反而更高（80-87%，平时 63-79%），价差大，容错空间也大。</li>
+<li><b>损耗越贵，预测越要紧。</b>2026 年损耗成本从 £0 到 £40/MWh，最佳模型的捕获率从 86% 掉到 62%。岭回归每天循环 1.42 次，完全预知是 1.30 次，多付的磨损花在了不该做的交易上。LightGBM 没有这个问题。</li>
+<li><b>2026 年价差最大的 10% 天数占了完全预知收益的 27%。</b>这些天各模型捕获率反而更高（77-89%，平时 66-79%），2025 年也一样。德国 2026 年不完全成立，有的模型在这些天更差。</li>
 <li><b>LightGBM 在 2026 年两个市场都比岭回归退步更多，原因还没查清。</b>英国 2026 年均价约 £120/MWh，2024-25 年是 £73-81，树模型无法外推到训练范围以外，这是第一个要验证的猜测。这也只是一次 2025→2026 的切换，需要滚动评估确认。</li>
 </ul>
 
@@ -89,10 +89,11 @@ li{margin:0 0 10px}
 <li>挑 2025 年 1 月寒潮做个案，接到 RP 的电-热储能联合规划。</li>
 </ol>
 
-<h2>仓库（都是私有）</h2>
+<h2>仓库</h2>
 <div class="links">
-<a href="https://github.com/bangbangflexiblenoah-gif/batteryquant">BatteryQuant<small>代码、数据快照、结果、METHODS、中文讲解 docs/GUIDE-ZH.md、复核记录</small></a>
-<a href="https://github.com/bangbangflexiblenoah-gif/paper1-historical-action-costs">Paper1 复现包（V8）<small>电脑上找到的最新版，克隆后校验通过</small></a>
+<a href="https://github.com/bangbangflexiblenoah-gif/batteryquant">BatteryQuant（公开，MIT）<small>代码、数据快照、结果、METHODS、中文讲解 docs/GUIDE-ZH.md、复核记录</small></a>
+<a href="https://bangbangflexiblenoah-gif.github.io/gridscope-gb/">GridScope GB 网页（公开）<small>英国 2024-25 年需求、风光、碳强度、不平衡价的双语可视化</small></a>
+<a href="https://github.com/bangbangflexiblenoah-gif/paper1-historical-action-costs">Paper1 复现包（V8，私有）<small>投稿并挂预印本后再公开</small></a>
 </div>
 </main>
 <script>

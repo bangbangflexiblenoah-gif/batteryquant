@@ -2,7 +2,8 @@
 
     python scripts/analyse.py GB
 
-Questions answered (see docs/RESEARCH-QUESTIONS.md):
+Questions answered (findings are in README.md). 2025 chose the model settings and 2026 is held
+out, so tables that rank or score models are split by year:
   A1  Across models, does lower MAE mean more battery revenue?
   A2  Day by day, which error measure explains lost revenue (regret) best?
   A3  At equal MAE, does the *structure* of the error change revenue? (synthetic)
@@ -158,7 +159,8 @@ def main():
     a2x = []
     for m in models:
         jj = j[(j["forecast"] == m)].dropna(subset=["spearman"])
-        for label, sub in (("all days", jj), ("top 90% spread", jj[jj["actual_spread"] >= jj["actual_spread"].quantile(0.1)])):
+        for label, sub in (("all days", jj), ("top 90% spread", jj[jj["actual_spread"] >= jj["actual_spread"].quantile(0.1)]),
+                           ("2025 only", jj[jj["period"] == "dev_2025"]), ("2026 only", jj[jj["period"] == "test_2026"])):
             rel = (sub["regret"] / sub["actual_spread"]).to_numpy()
             a2x.append({"model": m, "days": label, "n": len(sub),
                         "r2rel_rank": ols_r2([sub["one_minus_spearman"].to_numpy()], rel),
@@ -224,15 +226,20 @@ def main():
 
     # ---------- C: volatile days ----------
     spread = err.drop_duplicates("delivery_date").set_index("delivery_date")["actual_spread"]
-    thr = spread.quantile(0.9)
-    vol_days = spread[spread >= thr].index
     mb = bt[bt["battery"] == MAIN_BATTERY].copy()
-    mb["volatile"] = mb["delivery_date"].isin(vol_days)
-    c_tab = mb.groupby(["volatile", "forecast"]).agg(net=("net", "sum"), pf=("pf_net", "sum"), days=("net", "size")).reset_index()
+    parts, thresholds = [], {}
+    for per, g in mb.groupby("period"):                     # threshold set within each year
+        sp = spread[spread.index.isin(g["delivery_date"])]
+        thr = sp.quantile(0.9)
+        g = g.assign(volatile=g["delivery_date"].isin(sp[sp >= thr].index))
+        thresholds[per] = {"spread_threshold": float(thr), "n_days": int((sp >= thr).sum())}
+        q = g.groupby(["period", "volatile", "forecast"]).agg(net=("net", "sum"), pf=("pf_net", "sum"), days=("net", "size")).reset_index()
+        q["share_of_pf_value"] = q["pf"] / q.groupby("forecast")["pf"].transform("sum")
+        parts.append(q)
+    c_tab = pd.concat(parts)
     c_tab["capture"] = c_tab["net"] / c_tab["pf"]
-    c_tab["share_of_pf_value"] = c_tab["pf"] / c_tab.groupby("forecast")["pf"].transform("sum")
     c_tab.to_csv(res / "c_volatile_days.csv", index=False, float_format="%.4f")
-    out["c_volatile"] = {"spread_threshold": float(thr), "n_days": int(len(vol_days)), "table": c_tab.to_dict(orient="records")}
+    out["c_volatile"] = {"by_period": thresholds, "table": c_tab.to_dict(orient="records")}
 
     # ---------- figures ----------
     for per, t in tables.items():

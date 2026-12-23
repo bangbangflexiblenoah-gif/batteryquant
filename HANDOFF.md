@@ -7,6 +7,7 @@ State on 2026-12-23. Owner: Yinuo (Noah) Huang. Repository made public on 2026-1
 - Models, battery MILP, backtest; settings frozen on 2025 (`config/frozen_*.json`) before 2026 was scored.
 - Analysis A1-A3, B, C for GB and DE in `results/`.
 - Methods and code reviews (DeepSeek) and responses in `docs/reviews/`.
+- Model scores split by year (2025 development, 2026 held out).
 - 21 tests pass.
 
 ## Next
