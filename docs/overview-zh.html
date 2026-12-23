@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BatteryQuant 项目总览</title>
+<meta name="claude:search" content="A Chinese-language overview of a research code project that tests whether more accurate electricity price forecasts earn a grid battery more money in the GB day-ahead market, with a Germany check. It shows the headline result, bar charts comparing forecast models and synthetic error shapes, caveats from independent reviews, and next steps. Reads like a one-page project report or research poster.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--card:light-dark(#f6f6f7,#1d1f22);--ink:light-dark(#111,#ececed);--mute:light-dark(#555a60,#a3a7ad);--line:light-dark(#c9cbcf,#33363b);--acc:#ff4f00;--bar:light-dark(#1b1c1e,#d9dadc)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Geist,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;overflow-x:clip}
+main{max-width:1100px;margin:0 auto;padding:28px 18px 60px}
+h1{font-size:clamp(28px,5vw,46px);line-height:1.12;font-weight:600;margin:6px 0 14px;letter-spacing:-.01em}
+h2{font-size:clamp(21px,3vw,27px);line-height:1.25;font-weight:600;margin:46px 0 12px}
+p{margin:0 0 12px;max-width:68ch}
+a{color:inherit;text-decoration-color:var(--acc);text-underline-offset:3px}
+.kick{color:var(--mute);font-size:14px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;margin:22px 0 8px}
+.fig{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.fig b{display:block;font-size:clamp(28px,4.4vw,38px);font-weight:600;line-height:1.1}
+.fig b.a{color:var(--acc)}
+.fig span{color:var(--mute);font-size:14px}
+.chart{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin:14px 0}
+.row{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 4.6em;gap:10px;align-items:center;padding:5px 0;font-size:15px}
+.track{height:20px;background:light-dark(#dfe0e3,#2a2d31);border-radius:4px;overflow:hidden}
+.fill{height:100%;background:var(--bar)}
+.fill.a{background:var(--acc)}
+.fill.n{background:light-dark(#8c9096,#6d7178)}
+.val{text-align:end;font-variant-numeric:tabular-nums}
+.cap{color:var(--mute);font-size:13.5px;margin-top:8px}
+ol,ul{padding-inline-start:1.3em;max-width:72ch}
+li{margin:0 0 10px}
+.note{border-inline-start:3px solid var(--acc);padding:4px 0 4px 14px;margin:14px 0;max-width:72ch}
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
+.links a{display:block;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;text-decoration:none;min-height:44px}
+.links a:hover,.links a:focus-visible{border-color:var(--acc);outline:none}
+.links small{display:block;color:var(--mute)}
+@media(max-width:560px){.row{grid-template-columns:minmax(0,7.5em) minmax(0,1fr) 4em;font-size:14px}}
+</style>
+</head>
+<body>
+<main>
+<p class="kick">BatteryQuant · 英国日前电价 + 2 小时储能回测 · 2026-12-23 版本</p>
+<h1>英国 2026 年最准的预测模型，拿到了完全预知收益的 81%，用昨天电价只有 70%</h1>
+<p>研究问题：电价预测越准，储能电站是不是就越赚钱？做法是每天用 D-1 早上能拿到的信息预测次日 24 小时电价，按预测排充放电计划，再按真实电价结算。主线用英国，德国做同样流程的迁移检验。模型参数只在 2025 年选定并先提交，之后才在 2026 年打分。</p>
+
+<div class="figs">
+<div class="fig"><b class="a">81%</b><span>岭回归 + 风电预测的收益捕获率（2026，GB）</span></div>
+<div class="fig"><b>£29,600</b><span>每 MW 每年净收益；完全预知上限 £36,400</span></div>
+<div class="fig"><b>16.4</b><span>该模型 MAE（£/MWh）；昨天电价是 22.7</span></div>
+<div class="fig"><b>21</b><span>条测试通过，含价格和风电两条路径的防泄漏检查</span></div>
+</div>
+
+<h2>模型越准，收益越高：在英国大体成立</h2>
+<div class="chart" id="c1"></div>
+<p class="cap">2026 年 1 月 1 日至 12 月 21 日共 355 天，2 小时电池，损耗成本 £10/MWh。橙色为最准也最赚钱的模型。</p>
+<p>七个模型里，MAE 和捕获率的秩相关是 −0.96（2025 年 −0.89），精确置换检验 p = 0.003。但七个点样本很小，德国五个模型时只有 −0.20，不显著。基线之间还会反过来：2025 年“昨天电价”是三个基线里 MAE 最低的，收益却最少，比四周中位数每年少约 £2,200（区间不跨零），因为它把昨天的噪声原样搬过来，小时排序更差。</p>
+
+<h2>同样的 MAE，误差长什么样决定了能赚多少</h2>
+<div class="chart" id="c2"></div>
+<p class="cap">用真实电价人为加误差，全部校准到 MAE = £15/MWh（GB，2 小时，损耗 £10/MWh）。随机的三种各跑 5 个种子，取均值。</p>
+<p>整天平移不改变小时顺序，几乎不损失，这一档主要用来检查程序。最值得引用的是自相关噪声那一行：真实预测误差在相邻小时之间是相关的，它保留约六成收益。小时间独立的噪声最不现实，只剩个位数。这些合成预测是从真实价格造出来的，所以数字是上限。</p>
+
+<h2>逐日看：MAE 解释不了“丢了价差的几成”</h2>
+<p>每个模型分开拟合后取中位数，小时排序相关能解释“收益损失 ÷ 当天价差”变化的 37%（德国 35%），MAE 只有 2%（德国 5%）。换成损失的英镑绝对值，MAE 能解释 14%（德国 22%），因为大误差和大价差常出现在同一天。所以面试时的准确说法是：MAE 和亏多少钱有关，但电池需要的是把贵的小时和便宜的小时排对。</p>
+
+<h2>另外三条结果</h2>
+<ul>
+<li><b>损耗越贵，预测越要紧。</b>损耗成本从 £0 到 £40/MWh，最佳模型的捕获率从 85% 掉到 57%。按预测调度的电池普遍比完全预知循环得更多（2026 年岭回归每天 1.42 次对 1.30 次），多付的磨损花在了不该做的交易上。</li>
+<li><b>价差最大的 10% 天数占了完全预知收益的 29%。</b>这些天各模型捕获率反而更高（80-87%，平时 63-79%），价差大，容错空间也大。</li>
+<li><b>LightGBM 在 2026 年两个市场都比岭回归退步更多，原因还没查清。</b>英国 2026 年均价约 £120/MWh，2024-25 年是 £73-81，树模型无法外推到训练范围以外，这是第一个要验证的猜测。这也只是一次 2025→2026 的切换，需要滚动评估确认。</li>
+</ul>
+
+<h2>独立复核做了什么</h2>
+<p>请 DeepSeek 做了两轮复核（Codex 额度用完，12-26 才恢复）。代码复核用自己的脚本从原始回测重算了表格数字，全部对得上，没找到泄漏或 MILP 错误。方法复核认为四条结论都“成立但有前提”，按它的意见补了：5 个随机种子、自相关噪声、置换检验、模型内拟合、英镑口径、风电泄漏测试。每一条怎么处理的写在仓库的 docs/reviews/RESPONSE.md。</p>
+<div class="note">这些都是日前套利一项的模拟收入，假设电池是价格接受者、全部成交、无手续费，不含平衡服务和日内交易，不能当作真实电站的收入。IMRP 每天第一小时对应英国当地午夜，是用 Elexon 系统电价相关性推断的，官方没写明。</div>
+
+<h2>为什么选英国，德国做什么用</h2>
+<p>英国是欧洲最大的商业储能市场，数据有 OGL 许可、能核验发布时间，而且和你的格拉斯哥、爱丁堡申请方向以及 RP 的电网约束储能题目直接接得上。德国价格波动更大、交易更活跃，用来检验同一套流程换个市场是否还成立：岭回归在德国两年都最准也最赚钱，误差形状的结论方向一致。市场在代码里是一个参数，以后换别的市场只需加一个数据加载函数。</p>
+
+<h2>下一步</h2>
+<ol>
+<li>查 LightGBM 2026 年退步：按价格水平分段看误差，或改成预测“相对昨天的变化”。</li>
+<li>把单次划分换成滚动起点评估。</li>
+<li>加需求、光伏、天然气价格；德国加风光预测。</li>
+<li>挑 2025 年 1 月寒潮做个案，接到 RP 的电-热储能联合规划。</li>
+</ol>
+
+<h2>仓库（都是私有）</h2>
+<div class="links">
+<a href="https://github.com/bangbangflexiblenoah-gif/batteryquant">BatteryQuant<small>代码、数据快照、结果、METHODS、中文讲解 docs/GUIDE-ZH.md、复核记录</small></a>
+<a href="https://github.com/bangbangflexiblenoah-gif/paper1-historical-action-costs">Paper1 复现包（V8）<small>电脑上找到的最新版，克隆后校验通过</small></a>
+</div>
+</main>
+<script>
+{
+const models=[["上周同一小时",69,"n"],["四周中位数",72,"n"],["昨天电价",70,"n"],["岭回归（每小时一个）",78,""],["LightGBM",75,""],["岭回归 + 风电",81,"a"],["LightGBM + 风电",78,""],["完全预知",100,"n"]];
+const shapes=[["整天平移",99.9,"n"],["自相关噪声 AR(1)",61,"a"],["峰谷压平",29,""],["每小时独立噪声",4,""]];
+const draw=(id,rows,title)=>{document.getElementById(id).innerHTML=`<div class="cap" style="margin:0 0 8px">${title}</div>`+rows.map(([n,v,c])=>`<div class="row"><span>${n}</span><div class="track"><div class="fill ${c}" style="width:${Math.max(0,v)}%"></div></div><span class="val">${v}%</span></div>`).join("")};
+draw("c1",models,"收益捕获率（占完全预知收益的比例）");
+draw("c2",shapes,"同为 MAE £15/MWh 时的收益捕获率");
+}
+</script>
+</body>
+</html>
