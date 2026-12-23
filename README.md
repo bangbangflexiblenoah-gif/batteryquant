@@ -1,0 +1,91 @@
+# BatteryQuant: does a better price forecast earn a battery more money?
+
+A reproducible study of day-ahead electricity price forecasting and battery arbitrage in Great Britain, with Germany as a transfer check. It forecasts next-day hourly prices with simple baselines, ridge regression and LightGBM, schedules a 1 MW battery with a mixed-integer linear programme, settles every schedule on the prices that actually cleared, and asks which forecast errors cost money.
+
+Status: working research prototype (December 2026). All numbers below come from `results/` and can be regenerated with the commands at the end. Revenues are for day-ahead arbitrage only, under idealised assumptions (section 4 of [docs/METHODS.md](docs/METHODS.md)); they are not estimates of what a real battery project earns.
+
+## Question
+
+Forecasting papers rank models by MAE or RMSE. A battery does not care about the price level, only about which hours are cheap and which are expensive, and whether the gap pays for losses and wear. So:
+
+- **A. Accuracy vs value.** Does lower MAE mean more revenue, across models and day by day? At the same MAE, does the shape of the error matter?
+- **B. Degradation.** How does a wear cost per MWh change cycling, revenue and the value of a good forecast?
+- **C. Volatile days.** Do the forecasts hold up on the days with the largest price spreads?
+
+## Data
+
+| Series | Source | Licence |
+|---|---|---|
+| GB day-ahead hourly reference price (IMRP), 2016-2026 | Low Carbon Contracts Company | Open Government Licence v3.0 |
+| GB national wind forecast, latest issue before 08:00 UTC on D-1 | Elexon BMRS (WINDFOR) | BMRS data licence |
+| DE-LU day-ahead price, 2022-2026 | Bundesnetzagentur / SMARD.de via Energy-Charts | CC BY 4.0 |
+
+Development year 2025 (model settings chosen here), test period 2026-01-01 to 2026-12-21 (scored once, after the settings were committed). 720 GB days and 722 DE days.
+
+Two data checks changed the design. The IMRP's hour numbering has no stated time anchor, so it was inferred by correlating against UTC-stamped Elexon prices (period 1 = UK local midnight). And NESO's historic day-ahead wind archive turned out to hold forecasts issued on or after the delivery day for many recent dates; using it made the forecasts look far better than a trader could have achieved. It was replaced by Elexon forecasts selected by their publish time. Details in [docs/METHODS.md](docs/METHODS.md).
+
+## Main results (GB, 1 MW / 2 MWh, 88% round trip, £10/MWh wear cost)
+
+Test period 2026 (355 days):
+
+| Forecast | MAE £/MWh | Hour-rank correlation | Net £/MW-year | Share of perfect-foresight revenue |
+|---|---:|---:|---:|---:|
+| Same hour last week | 30.9 | 0.77 | 25,200 | 69% |
+| Median of last 4 weeks | 26.8 | 0.81 | 26,400 | 72% |
+| Yesterday's price | 22.7 | 0.74 | 25,600 | 70% |
+| Ridge, one model per hour | 19.9 | 0.83 | 28,300 | 78% |
+| LightGBM | 22.4 | 0.82 | 27,300 | 75% |
+| Ridge + wind forecast | 16.4 | 0.86 | 29,600 | 81% |
+| LightGBM + wind forecast | 18.1 | 0.86 | 28,500 | 78% |
+| Perfect foresight | 0 | 1 | 36,400 | 100% |
+
+What the experiment shows so far:
+
+1. **Across models, accuracy and value mostly agree in GB.** The rank correlation between MAE and revenue share is -0.89 (2025) and -0.96 (2026) over seven models (exact permutation p = 0.012 and 0.003), and the most accurate model was also the most profitable in both years. With seven models this is a small sample, and in Germany (five models) the same correlation is -0.70 and -0.20, not significant. The exception is among the simple baselines: yesterday's price has the lowest baseline MAE but in 2025 earned the least, about £2,200/MW-year below the four-week median (block-bootstrap 95% interval for the mean daily difference: £1.9 to £10.7 per day). Yesterday's price copies yesterday's noise, so it ranks the hours worse.
+2. **Day by day, MAE says little about the share of the spread that is lost.** Fitted separately for each model (median over models), the within-day rank correlation of hours explains 37% of the variance in lost revenue divided by the day's spread in GB and 35% in Germany; MAE explains 2% and 5%. Adding a level-free shape error adds nothing. In absolute pounds the picture is less one-sided: MAE explains 14% (GB) and 22% (DE) of lost revenue, against 29% and 11% for rank correlation, because large errors and large spreads arrive on the same days.
+3. **At equal MAE, the error's shape decides the value.** Synthetic forecasts built from actual GB prices with an MAE of £15/MWh (2h battery, £10/MWh wear, five random seeds where the error is random): shifting every hour of a day by the same amount keeps 99.9% of the value, which is close to a sanity check since the hour order is unchanged; noise that is correlated from hour to hour (AR(1), rho 0.8) keeps 59-62%; flattening peaks toward the daily mean keeps 29%; independent hourly noise keeps 2-7%. Independent noise is the least realistic case, so the AR(1) row is the better guide. These forecasts are built from the true prices, so the shares are upper bounds for a real model with the same MAE, and the timing structure only reaches an MAE of 7.9 in GB.
+4. **Wear cost makes forecasts matter more.** As the cost rises from £0 to £40/MWh, the ridge + wind forecast's share of the perfect-foresight revenue falls from 85% to 57%, and every forecast-driven schedule cycles more than the perfect-foresight one (1.42 vs 1.30 cycles a day for ridge in 2026), so it pays wear on trades that do not work out.
+5. **Volatile days.** The top 10% of days by spread hold 29% of the perfect-foresight value in GB. The forecasts capture a higher share on those days (80-87%) than on ordinary days (63-79%), because big spreads leave more room for error.
+6. **Germany**: ridge earns most and has the lowest MAE in both years. In the synthetic test, level errors cost nothing and independent noise costs most (65% kept at MAE 15), while flattened peaks cost far less than in GB (97% kept), probably because German daily spreads are larger (mean €111-156 in 2024-2026) relative to an error of 15. LightGBM lost more ground than ridge from 2025 to 2026 in both markets: in Germany its 2026 revenue was no better than yesterday's price, and in GB its 2026 MAE (22.4) was close to yesterday's (22.7). The cause has not been diagnosed yet; GB prices averaged about £120/MWh in 2026 against £73-81 in 2024-2025, and tree models cannot predict outside the range they were trained on, so that is the first thing to test.
+
+Figures: `results/GB/figures/` and `results/DE/figures/`. Full tables: `results/<market>/table_models_*.csv`, `summary.json`.
+
+## What this is not
+
+It is not a trading system and not a new forecasting method. The forecast-then-optimise setup and the gap between statistical and economic accuracy have been studied before (Wilson et al. 2018 for GB and Germany; Sbaraglia et al. 2025 for Italy; Maciejowska, Lipiecki and Uniejewski on economic evaluation beyond MAE). The contribution here is a transparent GB replication with a strict information set and a controlled error-structure experiment. Independent reviews by another AI model (DeepSeek: one on methods, one on code and reproducibility, which recomputed table values from the raw backtest) are in `docs/reviews/`, with what was changed in response in `docs/reviews/RESPONSE.md`.
+
+## Repository
+
+```
+scripts/fetch_prices.py   download raw data with provenance manifests
+scripts/select_dev.py     choose model settings on 2025 only, write config/frozen_<market>.json
+scripts/run_experiment.py forecasts and battery backtest -> results/<market>/
+scripts/run_synthetic.py  equal-MAE synthetic experiment over several seeds
+scripts/analyse.py        tables, bootstrap, figures, summary.json
+scripts/build_db.py       optional DuckDB copy for SQL exploration (sql/daily_spreads.sql)
+src/batteryquant/         data, features, forecast, battery (MILP), backtest, synthetic
+tests/                    21 tests, including no-leakage checks on prices and wind
+docs/METHODS.md           data provenance, assumptions, limits
+docs/GUIDE-ZH.md          Chinese walk-through of every method
+```
+
+## Reproduce
+
+Python 3.13 on Windows was used; any recent Python should work.
+
+```
+python -m venv .venv
+.venv/Scripts/python -m pip install -r requirements.txt
+.venv/Scripts/python -m pytest -q
+.venv/Scripts/python scripts/run_experiment.py GB     # about 15 minutes on 6 cores
+.venv/Scripts/python scripts/run_synthetic.py GB     # equal-MAE experiment, 5 seeds
+.venv/Scripts/python scripts/analyse.py GB
+```
+
+`scripts/fetch_prices.py all` refreshes the raw data; new snapshots will differ from the committed ones because the sources update daily.
+
+## Attribution
+
+Contains public sector information licensed under the Open Government Licence v3.0. Source: Low Carbon Contracts Company, IMRP actuals. Contains BMRS data © Elexon Limited copyright and database right. DE-LU day-ahead prices: Bundesnetzagentur | SMARD.de (CC BY 4.0), via Energy-Charts (Fraunhofer ISE).
+
+Author: Yinuo (Noah) Huang. Code and analysis were developed with AI assistance (Claude, with review by DeepSeek); the author is responsible for the content.

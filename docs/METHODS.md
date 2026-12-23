@@ -59,9 +59,10 @@ Assumptions: price-taker, every bid clears at the reference price, no fees, netw
 
 - Periods: development 2025-01-01 to 2025-12-31; test 2026-01-01 to the last complete day in the snapshot. Only days on which every model has a full forecast are compared.
 - Error measures per day: MAE, RMSE, bias, Spearman rank correlation of the hours, spread error (forecast max-min minus actual max-min), and shape MAE (MAE after removing each day's mean from both series).
-- A2 asks which daily error measure best explains daily regret (R² of a one-variable linear fit, pooled and by model).
-- A3 builds controlled forecasts from actual prices with four error structures (level, noise, damped, timing), each calibrated to the same MAE, and compares their capture.
-- Uncertainty: paired moving-block bootstrap over days (7-day blocks, 4,000 resamples) for differences in daily net revenue between models.
+- A1 adds an exact permutation p-value for the rank correlation of MAE with capture across models, and a partial rank correlation that holds the within-day hour-rank correlation fixed. With five to seven models these are descriptive.
+- A2 asks which daily error measure best explains daily regret (R² of a linear fit). The headline uses fits within each model (median over models), because pooling across models adds a between-model component. Regret is fitted both divided by the day's spread and in pounds, with all days and without the lowest-spread 10%, and with rank correlation plus shape MAE together.
+- A3 (`scripts/run_synthetic.py`) builds controlled forecasts from actual prices with five error structures (level, independent noise, AR(1) noise with rho 0.8, damped, timing), each calibrated by bisection to the same MAE, and compares their capture. Random structures use seeds 1-5; the figure shows the range. Damped and timing have a ceiling (GB: 18.5 and 7.9; DE: above 20 and 14.2), so comparisons above it are missing for those structures. The level structure leaves the hour order unchanged and works as a sanity check. Because the forecasts are built from true prices, the captures are upper bounds for a real forecaster with the same MAE.
+- Uncertainty: paired moving-block bootstrap over days (7-day blocks, 4,000 resamples, percentile 95% interval) for differences in daily net revenue between models.
 - Volatile days: the top 10% of days by actual daily spread.
 
 ## 6. Known limits
@@ -71,7 +72,8 @@ Assumptions: price-taker, every bid clears at the reference price, no fees, netw
 - The degradation cost is a single linear number; real ageing depends on depth of discharge, temperature and calendar time.
 - Hourly resolution. GB settlement is half-hourly and Germany moved to 15-minute day-ahead products in October 2025.
 - Germany has no exogenous features in this version, so the German run is a check of the lag-based models only.
-- Two years of evaluation is short for statements about rare events.
+- Two years of evaluation is short for statements about rare events, and the 2025 to 2026 comparison of model types is one train/test transition; a rolling-origin evaluation would test whether it repeats.
+- Reviews of methods and code are in `docs/reviews/`, and the response to each point is in `docs/reviews/RESPONSE.md`.
 
 ## 7. Attribution
 

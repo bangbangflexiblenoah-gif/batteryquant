@@ -6,7 +6,7 @@ All forecasters share one interface:
     pred = fc.predict_days(feature_table, target_days)   # DataFrame: rows=days, cols=hours 0..23
 
 Learned models are re-fitted at the start of every calendar month on the previous
-``train_days`` days that end the day before that month starts (an expanding-then-
+``train_days`` days that end the day before that month starts (a fixed 730-day
 rolling window). That is stricter than the information set allows, but it keeps the
 experiment cheap and avoids any chance of fitting on the month being scored.
 """
@@ -100,11 +100,12 @@ class RidgePerHour(_Monthly):
     def _predict(self, models, rows):
         pred = np.full(len(rows), np.nan)
         A = self._design(rows)
-        filled = np.nan_to_num(A, nan=0.0)
         for h, (r, mu, sd) in models.items():
             m = rows["hour"].to_numpy() == h
             if m.any():
-                pred[m] = r.predict((filled[m] - mu) / sd)
+                # a missing input is set to its training mean (standardised value 0)
+                Ah = np.where(np.isnan(A[m]), mu, A[m])
+                pred[m] = r.predict((Ah - mu) / sd)
         return pred
 
 

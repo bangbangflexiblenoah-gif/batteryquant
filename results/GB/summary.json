@@ -220,6 +220,22 @@
     "dev_2025": -0.8928571428571429,
     "test_2026": -0.9642857142857145
   },
+  "a1_extra": {
+    "dev_2025": {
+      "n_models": 7,
+      "spearman_mae_capture": -0.8928571428571429,
+      "perm_p_two_sided": 0.012301587301587301,
+      "spearman_hourrank_capture": 1.0,
+      "partial_mae_capture_given_hourrank": 0.0
+    },
+    "test_2026": {
+      "n_models": 7,
+      "spearman_mae_capture": -0.9642857142857143,
+      "perm_p_two_sided": 0.002777777777777778,
+      "spearman_hourrank_capture": 0.9642857142857143,
+      "partial_mae_capture_given_hourrank": -0.8661739374282363
+    }
+  },
   "a1_best_by_mae_vs_best_by_revenue": {
     "dev_2025": {
       "best_mae": "lgbm_exo",
@@ -446,384 +462,708 @@
       "r2rel_abs_spread_err": 0.001255731090619056
     }
   ],
+  "a2_within_model": [
+    {
+      "model": "naive_d7",
+      "days": "all days",
+      "n": 720,
+      "r2rel_rank": 0.40355132796342075,
+      "r2rel_mae": 0.005081650055271614,
+      "r2rel_shape": 0.031006362377074437,
+      "r2rel_rank_plus_shape": 0.403886641687337,
+      "r2abs_rank": 0.304940193599044,
+      "r2abs_mae": 0.06609308623769061
+    },
+    {
+      "model": "naive_d7",
+      "days": "top 90% spread",
+      "n": 648,
+      "r2rel_rank": 0.42166479862203743,
+      "r2rel_mae": 0.00587248668417184,
+      "r2rel_shape": 0.034864273916355715,
+      "r2rel_rank_plus_shape": 0.42179159769810837,
+      "r2abs_rank": 0.3083499525431441,
+      "r2abs_mae": 0.05722452276969525
+    },
+    {
+      "model": "median4w",
+      "days": "all days",
+      "n": 720,
+      "r2rel_rank": 0.37852406485099366,
+      "r2rel_mae": 0.010981976729331988,
+      "r2rel_shape": 0.023128460345979596,
+      "r2rel_rank_plus_shape": 0.379076576334089,
+      "r2abs_rank": 0.30253526817527165,
+      "r2abs_mae": 0.10337277471429196
+    },
+    {
+      "model": "median4w",
+      "days": "top 90% spread",
+      "n": 648,
+      "r2rel_rank": 0.3973669354527696,
+      "r2rel_mae": 0.011343795698455006,
+      "r2rel_shape": 0.022620615732147353,
+      "r2rel_rank_plus_shape": 0.3983775994379738,
+      "r2abs_rank": 0.31828047455283826,
+      "r2abs_mae": 0.0926558566206257
+    },
+    {
+      "model": "naive_d1",
+      "days": "all days",
+      "n": 720,
+      "r2rel_rank": 0.464617376728512,
+      "r2rel_mae": 0.07667381478570268,
+      "r2rel_shape": 0.06985396943538724,
+      "r2rel_rank_plus_shape": 0.46514180717051223,
+      "r2abs_rank": 0.37607625534383426,
+      "r2abs_mae": 0.23648474845732192
+    },
+    {
+      "model": "naive_d1",
+      "days": "top 90% spread",
+      "n": 648,
+      "r2rel_rank": 0.47520685832403553,
+      "r2rel_mae": 0.06929264302942284,
+      "r2rel_shape": 0.0631487926452019,
+      "r2rel_rank_plus_shape": 0.4765602367490177,
+      "r2abs_rank": 0.3814705982486568,
+      "r2abs_mae": 0.21885821673649408
+    },
+    {
+      "model": "ridge",
+      "days": "all days",
+      "n": 720,
+      "r2rel_rank": 0.371365812400712,
+      "r2rel_mae": 0.03436136584937488,
+      "r2rel_shape": 0.0445138893514353,
+      "r2rel_rank_plus_shape": 0.37137710377907807,
+      "r2abs_rank": 0.19655164760460409,
+      "r2abs_mae": 0.16109621768541782
+    },
+    {
+      "model": "ridge",
+      "days": "top 90% spread",
+      "n": 648,
+      "r2rel_rank": 0.37663137367653876,
+      "r2rel_mae": 0.04050970072866733,
+      "r2rel_shape": 0.05295869951745502,
+      "r2rel_rank_plus_shape": 0.37683785757927213,
+      "r2abs_rank": 0.20316241297877446,
+      "r2abs_mae": 0.15456486719450813
+    },
+    {
+      "model": "lgbm",
+      "days": "all days",
+      "n": 720,
+      "r2rel_rank": 0.36785531287991113,
+      "r2rel_mae": 0.020648851495406073,
+      "r2rel_shape": 0.03449943463694871,
+      "r2rel_rank_plus_shape": 0.3678553454364437,
+      "r2abs_rank": 0.2944545537423562,
+      "r2abs_mae": 0.11335803594791738
+    },
+    {
+      "model": "lgbm",
+      "days": "top 90% spread",
+      "n": 648,
+      "r2rel_rank": 0.38459058253287615,
+      "r2rel_mae": 0.020416403429702856,
+      "r2rel_shape": 0.03412485679894639,
+      "r2rel_rank_plus_shape": 0.3846134311800008,
+      "r2abs_rank": 0.30018468388606656,
+      "r2abs_mae": 0.10402100169687312
+    },
+    {
+      "model": "ridge_exo",
+      "days": "all days",
+      "n": 720,
+      "r2rel_rank": 0.32211842736931906,
+      "r2rel_mae": 0.0222738174620688,
+      "r2rel_shape": 0.03256049251256854,
+      "r2rel_rank_plus_shape": 0.32375992484284144,
+      "r2abs_rank": 0.17748799592035225,
+      "r2abs_mae": 0.18480103434199335
+    },
+    {
+      "model": "ridge_exo",
+      "days": "top 90% spread",
+      "n": 648,
+      "r2rel_rank": 0.3254774533069472,
+      "r2rel_mae": 0.027678189582384327,
+      "r2rel_shape": 0.03968971829388046,
+      "r2rel_rank_plus_shape": 0.32723547977594314,
+      "r2abs_rank": 0.19660499215399285,
+      "r2abs_mae": 0.18110893343558343
+    },
+    {
+      "model": "lgbm_exo",
+      "days": "all days",
+      "n": 720,
+      "r2rel_rank": 0.28427851908868296,
+      "r2rel_mae": 0.017000473018981888,
+      "r2rel_shape": 0.01644934023705935,
+      "r2rel_rank_plus_shape": 0.28448381019984026,
+      "r2abs_rank": 0.19594226318774888,
+      "r2abs_mae": 0.1412524839727476
+    },
+    {
+      "model": "lgbm_exo",
+      "days": "top 90% spread",
+      "n": 648,
+      "r2rel_rank": 0.29498692483746825,
+      "r2rel_mae": 0.015186264689601492,
+      "r2rel_shape": 0.013607144325057274,
+      "r2rel_rank_plus_shape": 0.29504607100772684,
+      "r2abs_rank": 0.22215146986293333,
+      "r2abs_mae": 0.12857952257491423
+    }
+  ],
+  "a2_within_model_median": {
+    "all days": {
+      "r2rel_rank": 0.371365812400712,
+      "r2rel_mae": 0.020648851495406073,
+      "r2rel_shape": 0.03256049251256854,
+      "r2rel_rank_plus_shape": 0.37137710377907807,
+      "r2abs_rank": 0.2944545537423562,
+      "r2abs_mae": 0.1412524839727476
+    },
+    "top 90% spread": {
+      "r2rel_rank": 0.38459058253287615,
+      "r2rel_mae": 0.020416403429702856,
+      "r2rel_shape": 0.034864273916355715,
+      "r2rel_rank_plus_shape": 0.3846134311800008,
+      "r2abs_rank": 0.30018468388606656,
+      "r2abs_mae": 0.12857952257491423
+    }
+  },
   "a3_synthetic": [
     {
       "battery": "2h_deg0",
+      "structure": "ar1",
+      "target_mae": 5,
+      "capture": 0.9464167042498512,
+      "capture_min": 0.9443502773140607,
+      "capture_max": 0.948405666938631,
+      "cycles": 1.7843846055555557,
+      "seeds": 5,
+      "achieved_mae": 5.0
+    },
+    {
+      "battery": "2h_deg0",
+      "structure": "ar1",
+      "target_mae": 10,
+      "capture": 0.8256317793098115,
+      "capture_min": 0.8214568967003661,
+      "capture_max": 0.8316240290075941,
+      "cycles": 1.959724597222222,
+      "seeds": 5,
+      "achieved_mae": 10.0
+    },
+    {
+      "battery": "2h_deg0",
+      "structure": "ar1",
+      "target_mae": 15,
+      "capture": 0.6662120684702055,
+      "capture_min": 0.651600009994468,
+      "capture_max": 0.6839257786127293,
+      "cycles": 2.190825502777778,
+      "seeds": 5,
+      "achieved_mae": 15.0
+    },
+    {
+      "battery": "2h_deg0",
+      "structure": "ar1",
+      "target_mae": 20,
+      "capture": 0.5156794487679481,
+      "capture_min": 0.4948081531303424,
+      "capture_max": 0.5377015360569413,
+      "cycles": 2.4013948111111114,
+      "seeds": 5,
+      "achieved_mae": 20.0
+    },
+    {
+      "battery": "2h_deg0",
       "structure": "damped",
       "target_mae": 5,
-      "net": 87582.26329,
-      "pf": 88200.7928,
+      "capture": 0.9929872567993516,
+      "capture_min": 0.9929872567993516,
+      "capture_max": 0.9929872567993516,
       "cycles": 1.5294947777777776,
-      "capture": 0.9929872567993516
+      "seeds": 1,
+      "achieved_mae": 5.0
     },
     {
       "battery": "2h_deg0",
       "structure": "damped",
       "target_mae": 10,
-      "net": 81958.56194,
-      "pf": 88200.7928,
+      "capture": 0.929227043637186,
+      "capture_min": 0.929227043637186,
+      "capture_max": 0.929227043637186,
       "cycles": 1.174613513888889,
-      "capture": 0.929227043637186
+      "seeds": 1,
+      "achieved_mae": 10.0
     },
     {
       "battery": "2h_deg0",
       "structure": "damped",
       "target_mae": 15,
-      "net": 44198.46114,
-      "pf": 88200.7928,
+      "capture": 0.5011118351308063,
+      "capture_min": 0.5011118351308063,
+      "capture_max": 0.5011118351308063,
       "cycles": 0.35253558333333335,
-      "capture": 0.5011118351308063
+      "seeds": 1,
+      "achieved_mae": 15.0
     },
     {
       "battery": "2h_deg0",
       "structure": "level",
       "target_mae": 5,
-      "net": 88183.35885,
-      "pf": 88200.7928,
-      "cycles": 1.7159630416666665,
-      "capture": 0.999802337944518
+      "capture": 0.9997974160386459,
+      "capture_min": 0.9997845454740629,
+      "capture_max": 0.9998193042319231,
+      "cycles": 1.7175544555555553,
+      "seeds": 5,
+      "achieved_mae": 5.0
     },
     {
       "battery": "2h_deg0",
       "structure": "level",
       "target_mae": 10,
-      "net": 88125.50516,
-      "pf": 88200.7928,
-      "cycles": 1.7125945694444444,
-      "capture": 0.9991464063121211
+      "capture": 0.9992419996252007,
+      "capture_min": 0.9991988728473199,
+      "capture_max": 0.9992762416530115,
+      "cycles": 1.717210872222222,
+      "seeds": 5,
+      "achieved_mae": 10.0
     },
     {
       "battery": "2h_deg0",
       "structure": "level",
       "target_mae": 15,
-      "net": 88068.25216,
-      "pf": 88200.7928,
-      "cycles": 1.709414638888889,
-      "capture": 0.9984972851627248
+      "capture": 0.9985033695524788,
+      "capture_min": 0.9984218306255406,
+      "capture_max": 0.9985937125272643,
+      "cycles": 1.7142407972222222,
+      "seeds": 5,
+      "achieved_mae": 15.0
     },
     {
       "battery": "2h_deg0",
       "structure": "level",
       "target_mae": 20,
-      "net": 87984.32364,
-      "pf": 88200.7928,
-      "cycles": 1.7045574999999997,
-      "capture": 0.9975457231944519
-    },
-    {
-      "battery": "2h_deg0",
-      "structure": "level",
-      "target_mae": 30,
-      "net": 87703.00537,
-      "pf": 88200.7928,
-      "cycles": 1.716301611111111,
-      "capture": 0.9943562023174921
+      "capture": 0.9973807416388667,
+      "capture_min": 0.9973189374778499,
+      "capture_max": 0.9974384797139828,
+      "cycles": 1.708128661111111,
+      "seeds": 5,
+      "achieved_mae": 20.0
     },
     {
       "battery": "2h_deg0",
       "structure": "noise",
       "target_mae": 5,
-      "net": 75720.80691,
-      "pf": 88200.7928,
-      "cycles": 2.074808694444444,
-      "capture": 0.8585048331901162
+      "capture": 0.8565842427439042,
+      "capture_min": 0.8522403960749886,
+      "capture_max": 0.8599232456105542,
+      "cycles": 2.066309208333333,
+      "seeds": 5,
+      "achieved_mae": 5.0
     },
     {
       "battery": "2h_deg0",
       "structure": "noise",
       "target_mae": 10,
-      "net": 50569.76526,
-      "pf": 88200.7928,
-      "cycles": 2.697980875,
-      "capture": 0.5733481939858482
+      "capture": 0.5589001394554358,
+      "capture_min": 0.5479977447549655,
+      "capture_max": 0.5713347038077871,
+      "cycles": 2.7263212527777774,
+      "seeds": 5,
+      "achieved_mae": 10.0
     },
     {
       "battery": "2h_deg0",
       "structure": "noise",
       "target_mae": 15,
-      "net": 26466.84918,
-      "pf": 88200.7928,
-      "cycles": 3.1762471805555554,
-      "capture": 0.3000749578296308
+      "capture": 0.28481091269737435,
+      "capture_min": 0.27161337137096575,
+      "capture_max": 0.29844514164049557,
+      "cycles": 3.212621986111111,
+      "seeds": 5,
+      "achieved_mae": 15.0
     },
     {
       "battery": "2h_deg0",
       "structure": "noise",
       "target_mae": 20,
-      "net": 7938.53979,
-      "pf": 88200.7928,
-      "cycles": 3.4897409583333334,
-      "capture": 0.09000531104069623
-    },
-    {
-      "battery": "2h_deg0",
-      "structure": "noise",
-      "target_mae": 30,
-      "net": -14926.4597,
-      "pf": 88200.7928,
-      "cycles": 3.840691833333333,
-      "capture": -0.16923271578574745
+      "capture": 0.08048960226579732,
+      "capture_min": 0.06991442065586513,
+      "capture_max": 0.09181624170162789,
+      "cycles": 3.5192703027777776,
+      "seeds": 5,
+      "achieved_mae": 20.0
     },
     {
       "battery": "2h_deg0",
       "structure": "timing",
       "target_mae": 5,
-      "net": 79695.23716,
-      "pf": 88200.7928,
+      "capture": 0.9035659956108695,
+      "capture_min": 0.9035659956108695,
+      "capture_max": 0.9035659956108695,
       "cycles": 1.6326436805555555,
-      "capture": 0.9035659956108695
+      "seeds": 1,
+      "achieved_mae": 5.0
+    },
+    {
+      "battery": "2h_deg10",
+      "structure": "ar1",
+      "target_mae": 5,
+      "capture": 0.9398617162815015,
+      "capture_min": 0.9367259771334258,
+      "capture_max": 0.9432258376655572,
+      "cycles": 1.3664379472222221,
+      "seeds": 5,
+      "achieved_mae": 5.0
+    },
+    {
+      "battery": "2h_deg10",
+      "structure": "ar1",
+      "target_mae": 10,
+      "capture": 0.7996120967265707,
+      "capture_min": 0.7965054010493582,
+      "capture_max": 0.8030860525605529,
+      "cycles": 1.4880299194444444,
+      "seeds": 5,
+      "achieved_mae": 10.0
+    },
+    {
+      "battery": "2h_deg10",
+      "structure": "ar1",
+      "target_mae": 15,
+      "capture": 0.6104753202832234,
+      "capture_min": 0.5931039285132147,
+      "capture_max": 0.6217847235231313,
+      "cycles": 1.651409538888889,
+      "seeds": 5,
+      "achieved_mae": 15.0
+    },
+    {
+      "battery": "2h_deg10",
+      "structure": "ar1",
+      "target_mae": 20,
+      "capture": 0.3997932980056496,
+      "capture_min": 0.3714772733184117,
+      "capture_max": 0.42443003257329737,
+      "cycles": 1.8497952694444444,
+      "seeds": 5,
+      "achieved_mae": 20.0
     },
     {
       "battery": "2h_deg10",
       "structure": "damped",
       "target_mae": 5,
-      "net": 64704.54418,
-      "pf": 66470.29238,
+      "capture": 0.9734355283123248,
+      "capture_min": 0.9734355283123248,
+      "capture_max": 0.9734355283123248,
       "cycles": 1.0635526527777779,
-      "capture": 0.9734355283123248
+      "seeds": 1,
+      "achieved_mae": 5.0
     },
     {
       "battery": "2h_deg10",
       "structure": "damped",
       "target_mae": 10,
-      "net": 51605.21703,
-      "pf": 66470.29238,
+      "capture": 0.7763651276720922,
+      "capture_min": 0.7763651276720922,
+      "capture_max": 0.7763651276720922,
       "cycles": 0.5529294027777778,
-      "capture": 0.7763651276720922
+      "seeds": 1,
+      "achieved_mae": 10.0
     },
     {
       "battery": "2h_deg10",
       "structure": "damped",
       "target_mae": 15,
-      "net": 19013.70641,
-      "pf": 66470.29238,
+      "capture": 0.2860481837706037,
+      "capture_min": 0.2860481837706037,
+      "capture_max": 0.2860481837706037,
       "cycles": 0.10119233333333333,
-      "capture": 0.2860481837706037
+      "seeds": 1,
+      "achieved_mae": 15.0
     },
     {
       "battery": "2h_deg10",
       "structure": "level",
       "target_mae": 5,
-      "net": 66460.86463,
-      "pf": 66470.29238,
-      "cycles": 1.3427826250000001,
-      "capture": 0.9998581659616284
+      "capture": 0.9998694819942958,
+      "capture_min": 0.9998423241477548,
+      "capture_max": 0.9999007513016148,
+      "cycles": 1.3397069416666667,
+      "seeds": 5,
+      "achieved_mae": 5.0
     },
     {
       "battery": "2h_deg10",
       "structure": "level",
       "target_mae": 10,
-      "net": 66431.86892,
-      "pf": 66470.29238,
-      "cycles": 1.3412772916666666,
-      "capture": 0.9994219453740275
+      "capture": 0.9994372723112731,
+      "capture_min": 0.999353193607842,
+      "capture_max": 0.9995367521505101,
+      "cycles": 1.3390182083333333,
+      "seeds": 5,
+      "achieved_mae": 10.0
     },
     {
       "battery": "2h_deg10",
       "structure": "level",
       "target_mae": 15,
-      "net": 66376.53348,
-      "pf": 66470.29238,
-      "cycles": 1.342143763888889,
-      "capture": 0.9985894615979121
+      "capture": 0.9985216127313205,
+      "capture_min": 0.9983574004853805,
+      "capture_max": 0.9986505597194125,
+      "cycles": 1.3359003638888889,
+      "seeds": 5,
+      "achieved_mae": 15.0
     },
     {
       "battery": "2h_deg10",
       "structure": "level",
       "target_mae": 20,
-      "net": 66281.8284,
-      "pf": 66470.29238,
-      "cycles": 1.3438560555555557,
-      "capture": 0.9971646885660953
-    },
-    {
-      "battery": "2h_deg10",
-      "structure": "level",
-      "target_mae": 30,
-      "net": 66051.34484,
-      "pf": 66470.29238,
-      "cycles": 1.3509274999999998,
-      "capture": 0.9936972213450643
+      "capture": 0.9972897651334207,
+      "capture_min": 0.9970142676841947,
+      "capture_max": 0.9976441790100037,
+      "cycles": 1.336714513888889,
+      "seeds": 5,
+      "achieved_mae": 20.0
     },
     {
       "battery": "2h_deg10",
       "structure": "noise",
       "target_mae": 5,
-      "net": 57480.20252,
-      "pf": 66470.29238,
-      "cycles": 1.538255875,
-      "capture": 0.8647502585274471
+      "capture": 0.8652291361261499,
+      "capture_min": 0.8595779436828769,
+      "capture_max": 0.868840711724879,
+      "cycles": 1.5126462083333334,
+      "seeds": 5,
+      "achieved_mae": 5.0
     },
     {
       "battery": "2h_deg10",
       "structure": "noise",
       "target_mae": 10,
-      "net": 32795.81141,
-      "pf": 66470.29238,
-      "cycles": 2.0526369583333333,
-      "capture": 0.4933905092896479
+      "capture": 0.4884182099937379,
+      "capture_min": 0.4750104378884936,
+      "capture_max": 0.4967178934801009,
+      "cycles": 2.0387544777777777,
+      "seeds": 5,
+      "achieved_mae": 10.0
     },
     {
       "battery": "2h_deg10",
       "structure": "noise",
       "target_mae": 15,
-      "net": 3227.3538599999997,
-      "pf": 66470.29238,
-      "cycles": 2.5819066527777776,
-      "capture": 0.048553327275134214
+      "capture": 0.038686625587549435,
+      "capture_min": 0.015648043400407256,
+      "capture_max": 0.06671863115400366,
+      "cycles": 2.5773428083333334,
+      "seeds": 5,
+      "achieved_mae": 15.0
     },
     {
       "battery": "2h_deg10",
       "structure": "noise",
       "target_mae": 20,
-      "net": -20548.62725,
-      "pf": 66470.29238,
-      "cycles": 2.9640498472222223,
-      "capture": -0.30914001600183727
-    },
-    {
-      "battery": "2h_deg10",
-      "structure": "noise",
-      "target_mae": 30,
-      "net": -54864.92061,
-      "pf": 66470.29238,
-      "cycles": 3.471094833333333,
-      "capture": -0.8254051343169374
+      "capture": -0.34311482160506185,
+      "capture_min": -0.3596025102966457,
+      "capture_max": -0.32438810960440073,
+      "cycles": 2.98412975,
+      "seeds": 5,
+      "achieved_mae": 20.0
     },
     {
       "battery": "2h_deg10",
       "structure": "timing",
       "target_mae": 5,
-      "net": 59102.49238,
-      "pf": 66470.29238,
+      "capture": 0.8891564977948425,
+      "capture_min": 0.8891564977948425,
+      "capture_max": 0.8891564977948425,
       "cycles": 1.25800775,
-      "capture": 0.8891564977948425
+      "seeds": 1,
+      "achieved_mae": 5.0
+    },
+    {
+      "battery": "2h_deg20",
+      "structure": "ar1",
+      "target_mae": 5,
+      "capture": 0.9322509555577744,
+      "capture_min": 0.9304279552627751,
+      "capture_max": 0.935404058018917,
+      "cycles": 1.0578194055555554,
+      "seeds": 5,
+      "achieved_mae": 5.0
+    },
+    {
+      "battery": "2h_deg20",
+      "structure": "ar1",
+      "target_mae": 10,
+      "capture": 0.7726626028963404,
+      "capture_min": 0.7653422779794774,
+      "capture_max": 0.7802092676275425,
+      "cycles": 1.159954122222222,
+      "seeds": 5,
+      "achieved_mae": 10.0
+    },
+    {
+      "battery": "2h_deg20",
+      "structure": "ar1",
+      "target_mae": 15,
+      "capture": 0.5375883869908616,
+      "capture_min": 0.5255505901868888,
+      "capture_max": 0.5495311650887722,
+      "cycles": 1.3103144722222222,
+      "seeds": 5,
+      "achieved_mae": 15.0
+    },
+    {
+      "battery": "2h_deg20",
+      "structure": "ar1",
+      "target_mae": 20,
+      "capture": 0.2673666196845187,
+      "capture_min": 0.23559429239323373,
+      "capture_max": 0.30298614581874633,
+      "cycles": 1.4763430694444444,
+      "seeds": 5,
+      "achieved_mae": 20.0
     },
     {
       "battery": "2h_deg20",
       "structure": "damped",
       "target_mae": 5,
-      "net": 46404.80553,
-      "pf": 49512.04026,
+      "capture": 0.9372428461100948,
+      "capture_min": 0.9372428461100948,
+      "capture_max": 0.9372428461100948,
       "cycles": 0.66155675,
-      "capture": 0.9372428461100948
+      "seeds": 1,
+      "achieved_mae": 5.0
     },
     {
       "battery": "2h_deg20",
       "structure": "damped",
       "target_mae": 10,
-      "net": 33678.52302,
-      "pf": 49512.04026,
+      "capture": 0.6802087500968598,
+      "capture_min": 0.6802087500968598,
+      "capture_max": 0.6802087500968598,
       "cycles": 0.29141533333333336,
-      "capture": 0.6802087500968598
+      "seeds": 1,
+      "achieved_mae": 10.0
     },
     {
       "battery": "2h_deg20",
       "structure": "damped",
       "target_mae": 15,
-      "net": 6717.18954,
-      "pf": 49512.04026,
+      "capture": 0.13566779928127326,
+      "capture_min": 0.13566779928127326,
+      "capture_max": 0.13566779928127326,
       "cycles": 0.018730555555555556,
-      "capture": 0.13566779928127326
+      "seeds": 1,
+      "achieved_mae": 15.0
     },
     {
       "battery": "2h_deg20",
       "structure": "level",
       "target_mae": 5,
-      "net": 49501.06176,
-      "pf": 49512.04026,
-      "cycles": 1.0109856805555555,
-      "capture": 0.9997782660552392
+      "capture": 0.9998024352066965,
+      "capture_min": 0.9997775333041788,
+      "capture_max": 0.9998306983522395,
+      "cycles": 1.01637525,
+      "seeds": 5,
+      "achieved_mae": 5.0
     },
     {
       "battery": "2h_deg20",
       "structure": "level",
       "target_mae": 10,
-      "net": 49468.50367,
-      "pf": 49512.04026,
-      "cycles": 1.012703375,
-      "capture": 0.9991206868113012
+      "capture": 0.9992295382739294,
+      "capture_min": 0.9991352164084704,
+      "capture_max": 0.9992762299874571,
+      "cycles": 1.017270261111111,
+      "seeds": 5,
+      "achieved_mae": 10.0
     },
     {
       "battery": "2h_deg20",
       "structure": "level",
       "target_mae": 15,
-      "net": 49398.41943,
-      "pf": 49512.04026,
-      "cycles": 1.0146416666666667,
-      "capture": 0.9977051878815062
+      "capture": 0.998073355662601,
+      "capture_min": 0.9978847698569874,
+      "capture_max": 0.9982437540536933,
+      "cycles": 1.0161765555555555,
+      "seeds": 5,
+      "achieved_mae": 15.0
     },
     {
       "battery": "2h_deg20",
       "structure": "level",
       "target_mae": 20,
-      "net": 49330.5136,
-      "pf": 49512.04026,
-      "cycles": 1.0156884722222221,
-      "capture": 0.9963336865326744
-    },
-    {
-      "battery": "2h_deg20",
-      "structure": "level",
-      "target_mae": 30,
-      "net": 49137.66916,
-      "pf": 49512.04026,
-      "cycles": 1.0197348333333334,
-      "capture": 0.9924387866459534
+      "capture": 0.9965873191831178,
+      "capture_min": 0.9964444109134758,
+      "capture_max": 0.9967225194286509,
+      "cycles": 1.0140663388888889,
+      "seeds": 5,
+      "achieved_mae": 20.0
     },
     {
       "battery": "2h_deg20",
       "structure": "noise",
       "target_mae": 5,
-      "net": 43142.18048,
-      "pf": 49512.04026,
-      "cycles": 1.1633101527777778,
-      "capture": 0.8713472572216721
+      "capture": 0.8638600520074791,
+      "capture_min": 0.859907313179261,
+      "capture_max": 0.8694810404486449,
+      "cycles": 1.1586215944444445,
+      "seeds": 5,
+      "achieved_mae": 5.0
     },
     {
       "battery": "2h_deg20",
       "structure": "noise",
       "target_mae": 10,
-      "net": 21786.63203,
-      "pf": 49512.04026,
-      "cycles": 1.5613630416666666,
-      "capture": 0.44002694931562086
+      "capture": 0.44761045413643397,
+      "capture_min": 0.43405282648717897,
+      "capture_max": 0.46257008052449017,
+      "cycles": 1.5400179999999999,
+      "seeds": 5,
+      "achieved_mae": 10.0
     },
     {
       "battery": "2h_deg20",
       "structure": "noise",
       "target_mae": 15,
-      "net": -8337.67989,
-      "pf": 49512.04026,
-      "cycles": 2.0370547083333332,
-      "capture": -0.16839701709355492
+      "capture": -0.18838740534664444,
+      "capture_min": -0.20163269232242298,
+      "capture_max": -0.16098627865350665,
+      "cycles": 2.039720238888889,
+      "seeds": 5,
+      "achieved_mae": 15.0
     },
     {
       "battery": "2h_deg20",
       "structure": "noise",
       "target_mae": 20,
-      "net": -39615.42302,
-      "pf": 49512.04026,
-      "cycles": 2.4969024583333335,
-      "capture": -0.8001169576525142
-    },
-    {
-      "battery": "2h_deg20",
-      "structure": "noise",
-      "target_mae": 30,
-      "net": -84426.69904,
-      "pf": 49512.04026,
-      "cycles": 3.0879840555555558,
-      "capture": -1.7051751169342744
+      "capture": -0.8199295631692476,
+      "capture_min": -0.8586823929440712,
+      "capture_max": -0.7728555407746793,
+      "cycles": 2.489410755555556,
+      "seeds": 5,
+      "achieved_mae": 20.0
     },
     {
       "battery": "2h_deg20",
       "structure": "timing",
       "target_mae": 5,
-      "net": 43331.25136,
-      "pf": 49512.04026,
+      "capture": 0.8751659421113906,
+      "capture_min": 0.8751659421113906,
+      "capture_max": 0.8751659421113906,
       "cycles": 0.9296380555555555,
-      "capture": 0.8751659421113906
+      "seeds": 1,
+      "achieved_mae": 5.0
     }
   ],
   "b_degradation": [

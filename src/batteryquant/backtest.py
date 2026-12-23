@@ -92,17 +92,3 @@ def forecast_errors(prices: pd.DataFrame, forecasts: dict[str, pd.DataFrame], da
                 "actual_spread": float(actual.max() - actual.min()),
             })
     return pd.DataFrame(rows)
-
-
-def summarise(bt: pd.DataFrame, err: pd.DataFrame | None = None) -> pd.DataFrame:
-    g = bt.groupby(["battery", "forecast"])
-    s = g.agg(net=("net", "sum"), pf_net=("pf_net", "sum"), cycles=("cycles", "sum"),
-              days=("net", "size"), losing_days=("net", lambda x: int((x < -1e-6).sum())))
-    s["capture"] = s["net"] / s["pf_net"]
-    s["cycles_per_day"] = s["cycles"] / s["days"]
-    if err is not None:
-        e = err.groupby("forecast").agg(mae=("mae", "mean"), rmse=("rmse", lambda x: float(np.sqrt(np.mean(x ** 2)))),
-                                        spearman=("spearman", "mean"), spread_err=("spread_err", "mean"),
-                                        shape_mae=("shape_mae", "mean"))
-        s = s.join(e, on="forecast")
-    return s.reset_index()

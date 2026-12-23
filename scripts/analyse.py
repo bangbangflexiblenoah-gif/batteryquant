@@ -37,7 +37,8 @@ def period_of(d: pd.Series) -> pd.Series:
 
 
 def block_bootstrap_diff(a: np.ndarray, b: np.ndarray, block=7, n=4000, seed=5):
-    """95% interval for mean(a-b) per day, resampling 7-day blocks of consecutive days."""
+    """Percentile 95% interval for mean(a-b) per day, resampling 7-day blocks of consecutive days
+    (moving-block bootstrap, not bias-corrected)."""
     d = a - b
     T = len(d)
     rng = np.random.default_rng(seed)
@@ -99,6 +100,22 @@ def main():
     out["a1_rank_corr_mae_vs_capture"] = {
         per: float(pd.Series(t[t.model != "perfect"]["mae"]).corr(pd.Series(t[t.model != "perfect"]["capture"]), method="spearman"))
         for per, t in tables.items()}
+    # permutation p-value (exact, all orderings) and partial rank correlation of MAE with
+    # capture after controlling for the within-day hour-rank correlation (review item a)
+    import itertools
+    a1x = {}
+    for per, t in tables.items():
+        tt = t[t.model != "perfect"].reset_index(drop=True)
+        rk = tt[["mae", "capture", "spearman"]].rank()
+        obs = rk["mae"].corr(rk["capture"])
+        perms = [np.corrcoef(rk["mae"].to_numpy(), np.array(p))[0, 1] for p in itertools.permutations(rk["capture"].to_numpy())]
+        pval = float(np.mean(np.abs(perms) >= abs(obs) - 1e-12))
+        r_mc, r_ms, r_cs = obs, rk["mae"].corr(rk["spearman"]), rk["capture"].corr(rk["spearman"])
+        partial = (r_mc - r_ms * r_cs) / np.sqrt(max(1e-12, (1 - r_ms ** 2) * (1 - r_cs ** 2)))
+        a1x[per] = {"n_models": len(tt), "spearman_mae_capture": float(obs), "perm_p_two_sided": pval,
+                    "spearman_hourrank_capture": float(r_cs), "partial_mae_capture_given_hourrank": float(partial)}
+    out["a1_extra"] = a1x
+
     # does the MAE-selected model also earn the most? (per period)
     out["a1_best_by_mae_vs_best_by_revenue"] = {
         per: {"best_mae": t[t.model != "perfect"].sort_values("mae").iloc[0]["model"],
@@ -132,27 +149,59 @@ def main():
         a2.append({"model": m, **{f"r2_{k}": r2(jj[k].to_numpy(), jj["regret"].to_numpy()) for k in metrics},
                    **{f"r2rel_{k}": r2(jj[k].to_numpy(), rel.to_numpy()) for k in metrics}})
     out["a2_r2_daily_regret"] = a2
+    # review item b: within-model R2 only, two-variable fit, unscaled regret, drop flat days
+    def ols_r2(cols, y):
+        Xm = np.column_stack([np.ones(len(y))] + cols)
+        beta, *_ = np.linalg.lstsq(Xm, y, rcond=None)
+        resid = y - Xm @ beta
+        return float(1 - resid.var() / y.var())
+    a2x = []
+    for m in models:
+        jj = j[(j["forecast"] == m)].dropna(subset=["spearman"])
+        for label, sub in (("all days", jj), ("top 90% spread", jj[jj["actual_spread"] >= jj["actual_spread"].quantile(0.1)])):
+            rel = (sub["regret"] / sub["actual_spread"]).to_numpy()
+            a2x.append({"model": m, "days": label, "n": len(sub),
+                        "r2rel_rank": ols_r2([sub["one_minus_spearman"].to_numpy()], rel),
+                        "r2rel_mae": ols_r2([sub["mae"].to_numpy()], rel),
+                        "r2rel_shape": ols_r2([sub["shape_mae"].to_numpy()], rel),
+                        "r2rel_rank_plus_shape": ols_r2([sub["one_minus_spearman"].to_numpy(), sub["shape_mae"].to_numpy()], rel),
+                        "r2abs_rank": ols_r2([sub["one_minus_spearman"].to_numpy()], sub["regret"].to_numpy()),
+                        "r2abs_mae": ols_r2([sub["mae"].to_numpy()], sub["regret"].to_numpy())})
+    a2x = pd.DataFrame(a2x)
+    a2x.to_csv(res / "a2_within_model.csv", index=False, float_format="%.4f")
+    out["a2_within_model"] = a2x.to_dict(orient="records")
+    out["a2_within_model_median"] = a2x.groupby("days")[[c for c in a2x.columns if c.startswith("r2")]].median().to_dict(orient="index")
     pd.DataFrame(a2).to_csv(res / "a2_metric_vs_regret.csv", index=False, float_format="%.4f")
 
     # ---------- A3: synthetic equal-MAE experiment ----------
-    syn_path = res / "synthetic.csv"
+    syn_path = res / "synthetic.csv.gz"
     if syn_path.exists():
         syn = pd.read_csv(syn_path)
-        s = syn.groupby(["battery", "structure", "target_mae"]).agg(net=("net", "sum"), pf=("pf_net", "sum"), cycles=("cycles", "mean")).reset_index()
-        s["capture"] = s["net"] / s["pf"]
-        s.to_csv(res / "a3_synthetic_capture.csv", index=False, float_format="%.4f")
-        out["a3_synthetic"] = s.to_dict(orient="records")
+        per_seed = syn.groupby(["battery", "structure", "target_mae", "seed"]).agg(
+            net=("net", "sum"), pf=("pf_net", "sum"), cycles=("cycles", "mean"), achieved_mae=("achieved_mae", "first")).reset_index()
+        per_seed["capture"] = per_seed["net"] / per_seed["pf"]
+        s3 = per_seed.groupby(["battery", "structure", "target_mae"]).agg(
+            capture=("capture", "mean"), capture_min=("capture", "min"), capture_max=("capture", "max"),
+            cycles=("cycles", "mean"), seeds=("seed", "nunique"), achieved_mae=("achieved_mae", "mean")).reset_index()
+        s3.to_csv(res / "a3_synthetic_capture.csv", index=False, float_format="%.4f")
+        out["a3_synthetic"] = s3.to_dict(orient="records")
+        s = s3
         fig_a3, axes = plt.subplots(1, 3, figsize=(12, 3.8), sharey=True)
         for ax, bname in zip(axes, ["2h_deg0", "2h_deg10", "2h_deg20"]):
-            for k, mk in zip(["level", "noise", "damped", "timing"], "osD^"):
-                q = s[(s.battery == bname) & (s.structure == k)]
-                ax.plot(q["target_mae"], 100 * q["capture"], marker=mk, label=k)
+            for k, mk in zip(["level", "ar1", "noise", "damped", "timing"], "o^sDv"):
+                q = s3[(s3.battery == bname) & (s3.structure == k)]
+                if q.empty:
+                    continue
+                ax.errorbar(q["achieved_mae"], 100 * q["capture"],
+                            yerr=[100 * (q["capture"] - q["capture_min"]), 100 * (q["capture_max"] - q["capture"])],
+                            marker=mk, capsize=2, label={"ar1": "AR(1) noise", "noise": "independent noise"}.get(k, k))
             ax.set_title(f"degradation {bname.split('deg')[1]} {cur}/MWh")
             ax.set_xlabel(f"MAE of forecast ({cur}/MWh)")
+            ax.axhline(0, color="grey", lw=.6)
             ax.grid(alpha=.3)
         axes[0].set_ylabel("share of perfect-foresight revenue (%)")
-        axes[0].legend(title="error structure")
-        fig_a3.suptitle(f"{a.market}: same MAE, different error shape, different revenue")
+        axes[0].legend(title="error structure", fontsize=8)
+        fig_a3.suptitle(f"{a.market}: same MAE, different error shape (bars: range over 5 seeds)")
         fig_a3.tight_layout()
         fig_a3.savefig(fig / "a3_synthetic.png", dpi=150)
         fig_a3.savefig(fig / "a3_synthetic.svg")
@@ -222,9 +271,11 @@ def main():
     print("\nA1 rank corr MAE vs capture:", out["a1_rank_corr_mae_vs_capture"])
     print("A1 best:", out["a1_best_by_mae_vs_best_by_revenue"])
     print(pd.DataFrame(a2).round(3).to_string(index=False))
+    print("A1 extra:", json.dumps(a1x, indent=1))
+    print(a2x.round(3).to_string(index=False))
     print(pd.DataFrame(boots).round(2).to_string(index=False))
     if syn_path.exists():
-        print(s[s.battery == "2h_deg10"].round(3).to_string(index=False))
+        print(s3[s3.battery == "2h_deg10"].round(3).to_string(index=False))
     print(c_tab.round(3).to_string(index=False))
 
 

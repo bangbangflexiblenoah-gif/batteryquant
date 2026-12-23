@@ -87,3 +87,33 @@ def test_level_error_keeps_hour_ranking():
     F, _, _ = calibrated(A, "level", 10.0)
     for d in A.index[:10]:
         assert (A.loc[d].rank().to_numpy() == F.loc[d].rank().to_numpy()).all()
+
+
+def test_wind_loader_rejects_forecasts_published_after_cutoff(tmp_path):
+    """The exogenous path has its own guard: a row published after 08:00 UTC on D-1 must fail."""
+    from batteryquant.data import load_gb_exogenous
+    good = ("delivery_date,settlement_period,start_utc,series,mw,publish_utc\n"
+            "2025-06-15,1,2025-06-14T23:00:00Z,wind,8000,2025-06-14T07:30:00Z\n")
+    (tmp_path / "gb_elexon_forecasts_d1_0800utc.csv").write_text(good)
+    assert len(load_gb_exogenous(tmp_path)) == 1
+    bad = good + "2025-06-16,1,2025-06-15T23:00:00Z,wind,8000,2025-06-15T08:30:00Z\n"
+    (tmp_path / "gb_elexon_forecasts_d1_0800utc.csv").write_text(bad)
+    with pytest.raises(ValueError):
+        load_gb_exogenous(tmp_path)
+
+
+def test_wind_features_for_day_d_do_not_change_when_later_days_change():
+    """Changing the wind forecast for D+1 must not change any feature row for D."""
+    df = _toy_prices()
+    days = df["delivery_date"].unique()
+    exog = pd.DataFrame({"delivery_date": df["delivery_date"], "local_hour": df["local_hour"],
+                         "wind_fc": np.linspace(1000, 9000, len(df))})
+    D = pd.Timestamp("2025-02-10")
+    X1 = build_features(to_grid(df), exog)
+    exog2 = exog.copy()
+    exog2.loc[exog2["delivery_date"] > D, "wind_fc"] += 5000
+    X2 = build_features(to_grid(df), exog2)
+    a = X1[X1["delivery_date"] == D].reset_index(drop=True)
+    b = X2[X2["delivery_date"] == D].reset_index(drop=True)
+    pd.testing.assert_frame_equal(a, b)
+    assert len(days) > 30

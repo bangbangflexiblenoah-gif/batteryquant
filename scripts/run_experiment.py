@@ -8,8 +8,9 @@ Writes results/<market>/:
     forecasts.parquet   every forecast, day x hour, all models
     errors.csv          per-day forecast error metrics
     backtest.csv        per-day battery outcome for every forecast x battery setting
-    synthetic.csv       per-day outcome for the controlled-error forecasts
     run_info.json       periods, day counts, versions, timings
+
+The controlled equal-MAE experiment is a separate step: scripts/run_synthetic.py.
 """
 from __future__ import annotations
 
@@ -31,7 +32,6 @@ from batteryquant.battery import Battery  # noqa: E402
 from batteryquant.data import complete_days, load_gb_exogenous, load_market  # noqa: E402
 from batteryquant.features import build_features, to_grid  # noqa: E402
 from batteryquant.forecast import make_forecaster  # noqa: E402
-from batteryquant.synthetic import STRUCTURES, calibrated  # noqa: E402
 
 PERIODS = {"dev_2025": ("2025-01-01", "2025-12-31"), "test_2026": ("2026-01-01", "2026-12-31")}
 
@@ -40,15 +40,12 @@ PERIODS = {"dev_2025": ("2025-01-01", "2025-12-31"), "test_2026": ("2026-01-01",
 BATTERIES = {f"2h_deg{k}": Battery(power_mw=1, energy_mwh=2, degradation_per_mwh=k) for k in (0, 5, 10, 20, 40)}
 BATTERIES.update({"1h_deg10": Battery(power_mw=1, energy_mwh=1, degradation_per_mwh=10),
                   "4h_deg10": Battery(power_mw=1, energy_mwh=4, degradation_per_mwh=10)})
-SYN_BATTERIES = {k: BATTERIES[k] for k in ("2h_deg0", "2h_deg10", "2h_deg20")}
-SYN_MAE = (5, 10, 15, 20, 30)
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("market", choices=["GB", "DE"])
     ap.add_argument("--workers", type=int, default=6)
-    ap.add_argument("--skip-synthetic", action="store_true")
     a = ap.parse_args()
     t0 = time.time()
     out = ROOT / "results" / a.market
@@ -83,29 +80,12 @@ def main():
     bt.to_csv(out / "backtest.csv", index=False, float_format="%.5f")
     print(f"backtest done {time.time() - t0:.0f}s", flush=True)
 
-    syn_info = []
-    if not a.skip_synthetic:
-        rows = []
-        actual_grid = grid.reindex(common)
-        for kind in STRUCTURES:
-            for m in SYN_MAE:
-                F, strength, achieved = calibrated(actual_grid, kind, m)
-                syn_info.append({"structure": kind, "target_mae": m, "strength": strength, "achieved_mae": achieved})
-                if F is None:
-                    continue
-                r = run_backtest(prices, {f"{kind}@{m}": F}, common, SYN_BATTERIES, workers=a.workers)
-                r = r[r["forecast"] != "perfect"].copy()
-                r["structure"], r["target_mae"] = kind, m
-                rows.append(r)
-                print(f"synthetic {kind}@{m}: strength {strength:.3f}", flush=True)
-        pd.concat(rows).to_csv(out / "synthetic.csv", index=False, float_format="%.5f")
-
     info = {
         "market": a.market, "periods": PERIODS, "common_days": len(common), "candidate_days": len(all_days),
         "first_day": str(common.min().date()), "last_day": str(common.max().date()),
         "days_by_period": {k: int(((common >= v[0]) & (common <= v[1])).sum()) for k, v in PERIODS.items()},
         "models": names, "frozen": frozen["models"],
-        "batteries": {k: vars(b) for k, b in BATTERIES.items()}, "synthetic": syn_info,
+        "batteries": {k: vars(b) for k, b in BATTERIES.items()},
         "python": platform.python_version(), "seconds": round(time.time() - t0, 1),
     }
     (out / "run_info.json").write_text(json.dumps(info, indent=2, default=str) + "\n", encoding="utf-8")
