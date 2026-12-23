@@ -1,0 +1,246 @@
+{
+  "market": "GB",
+  "periods": {
+    "dev_2025": [
+      "2025-01-01",
+      "2025-12-31"
+    ],
+    "test_2026": [
+      "2026-01-01",
+      "2026-12-31"
+    ]
+  },
+  "common_days": 720,
+  "candidate_days": 720,
+  "first_day": "2025-01-01",
+  "last_day": "2026-12-21",
+  "days_by_period": {
+    "dev_2025": 365,
+    "test_2026": 355
+  },
+  "models": [
+    "naive_d1",
+    "naive_d7",
+    "median4w",
+    "ridge",
+    "lgbm",
+    "ridge_exo",
+    "lgbm_exo"
+  ],
+  "frozen": {
+    "ridge": {
+      "alpha": 0.1
+    },
+    "lgbm": {
+      "num_leaves": 31,
+      "learning_rate": 0.05,
+      "n_estimators": 400,
+      "min_child_samples": 40
+    },
+    "ridge_exo": {
+      "alpha": 1.0
+    },
+    "lgbm_exo": {
+      "num_leaves": 31,
+      "learning_rate": 0.05,
+      "n_estimators": 400,
+      "min_child_samples": 40
+    }
+  },
+  "batteries": {
+    "2h_deg0": {
+      "power_mw": 1,
+      "energy_mwh": 2,
+      "soc_min_frac": 0.0,
+      "soc_max_frac": 1.0,
+      "soc_start_frac": 0.5,
+      "round_trip_eff": 0.88,
+      "degradation_per_mwh": 0,
+      "max_cycles_per_day": null
+    },
+    "2h_deg5": {
+      "power_mw": 1,
+      "energy_mwh": 2,
+      "soc_min_frac": 0.0,
+      "soc_max_frac": 1.0,
+      "soc_start_frac": 0.5,
+      "round_trip_eff": 0.88,
+      "degradation_per_mwh": 5,
+      "max_cycles_per_day": null
+    },
+    "2h_deg10": {
+      "power_mw": 1,
+      "energy_mwh": 2,
+      "soc_min_frac": 0.0,
+      "soc_max_frac": 1.0,
+      "soc_start_frac": 0.5,
+      "round_trip_eff": 0.88,
+      "degradation_per_mwh": 10,
+      "max_cycles_per_day": null
+    },
+    "2h_deg20": {
+      "power_mw": 1,
+      "energy_mwh": 2,
+      "soc_min_frac": 0.0,
+      "soc_max_frac": 1.0,
+      "soc_start_frac": 0.5,
+      "round_trip_eff": 0.88,
+      "degradation_per_mwh": 20,
+      "max_cycles_per_day": null
+    },
+    "2h_deg40": {
+      "power_mw": 1,
+      "energy_mwh": 2,
+      "soc_min_frac": 0.0,
+      "soc_max_frac": 1.0,
+      "soc_start_frac": 0.5,
+      "round_trip_eff": 0.88,
+      "degradation_per_mwh": 40,
+      "max_cycles_per_day": null
+    },
+    "1h_deg10": {
+      "power_mw": 1,
+      "energy_mwh": 1,
+      "soc_min_frac": 0.0,
+      "soc_max_frac": 1.0,
+      "soc_start_frac": 0.5,
+      "round_trip_eff": 0.88,
+      "degradation_per_mwh": 10,
+      "max_cycles_per_day": null
+    },
+    "4h_deg10": {
+      "power_mw": 1,
+      "energy_mwh": 4,
+      "soc_min_frac": 0.0,
+      "soc_max_frac": 1.0,
+      "soc_start_frac": 0.5,
+      "round_trip_eff": 0.88,
+      "degradation_per_mwh": 10,
+      "max_cycles_per_day": null
+    }
+  },
+  "synthetic": [
+    {
+      "structure": "level",
+      "target_mae": 5,
+      "strength": 4.9999999999999964,
+      "achieved_mae": 5.0
+    },
+    {
+      "structure": "level",
+      "target_mae": 10,
+      "strength": 9.999999999999993,
+      "achieved_mae": 9.999999999999995
+    },
+    {
+      "structure": "level",
+      "target_mae": 15,
+      "strength": 14.999999999999993,
+      "achieved_mae": 14.999999999999995
+    },
+    {
+      "structure": "level",
+      "target_mae": 20,
+      "strength": 19.999999999999993,
+      "achieved_mae": 19.999999999999993
+    },
+    {
+      "structure": "level",
+      "target_mae": 30,
+      "strength": 29.999999999999993,
+      "achieved_mae": 30.0
+    },
+    {
+      "structure": "noise",
+      "target_mae": 5,
+      "strength": 6.2591246575476305,
+      "achieved_mae": 5.0
+    },
+    {
+      "structure": "noise",
+      "target_mae": 10,
+      "strength": 12.518249315095257,
+      "achieved_mae": 9.999999999999996
+    },
+    {
+      "structure": "noise",
+      "target_mae": 15,
+      "strength": 18.77737397264289,
+      "achieved_mae": 15.0
+    },
+    {
+      "structure": "noise",
+      "target_mae": 20,
+      "strength": 25.036498630190515,
+      "achieved_mae": 19.999999999999993
+    },
+    {
+      "structure": "noise",
+      "target_mae": 30,
+      "strength": 37.55474794528578,
+      "achieved_mae": 30.0
+    },
+    {
+      "structure": "damped",
+      "target_mae": 5,
+      "strength": 0.26989471575822466,
+      "achieved_mae": 4.999999999999999
+    },
+    {
+      "structure": "damped",
+      "target_mae": 10,
+      "strength": 0.5397894315164493,
+      "achieved_mae": 9.999999999999998
+    },
+    {
+      "structure": "damped",
+      "target_mae": 15,
+      "strength": 0.8096841472746741,
+      "achieved_mae": 15.0
+    },
+    {
+      "structure": "damped",
+      "target_mae": 20,
+      "strength": NaN,
+      "achieved_mae": 18.52574247685185
+    },
+    {
+      "structure": "damped",
+      "target_mae": 30,
+      "strength": NaN,
+      "achieved_mae": 18.52574247685185
+    },
+    {
+      "structure": "timing",
+      "target_mae": 5,
+      "strength": 0.6309528834473745,
+      "achieved_mae": 4.999999999999998
+    },
+    {
+      "structure": "timing",
+      "target_mae": 10,
+      "strength": NaN,
+      "achieved_mae": 7.9245219907407405
+    },
+    {
+      "structure": "timing",
+      "target_mae": 15,
+      "strength": NaN,
+      "achieved_mae": 7.9245219907407405
+    },
+    {
+      "structure": "timing",
+      "target_mae": 20,
+      "strength": NaN,
+      "achieved_mae": 7.9245219907407405
+    },
+    {
+      "structure": "timing",
+      "target_mae": 30,
+      "strength": NaN,
+      "achieved_mae": 7.9245219907407405
+    }
+  ],
+  "python": "3.13.3",
+  "seconds": 605.6
+}

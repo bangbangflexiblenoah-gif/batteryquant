@@ -4,5 +4,4 @@ __pycache__/
 .pytest_cache/
 data/*.duckdb
 data/*.duckdb.wal
-results/*/forecasts.csv.gz
 .DS_Store
