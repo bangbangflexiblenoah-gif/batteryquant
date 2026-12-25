@@ -1,0 +1,5 @@
+model,unchanged,+40 per MWh,x 1.5
+frozen,10.68,17.8,15.5
+relative and scaled,10.76,10.76,10.56
+relative inputs and target,10.64,10.64,11.46
+ridge,12.58,13.42,12.86

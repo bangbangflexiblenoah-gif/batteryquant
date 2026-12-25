@@ -46,7 +46,30 @@ What the experiment shows so far:
 3. **At equal MAE, the error's shape decides the value.** Synthetic forecasts built from actual GB prices with an MAE of £15/MWh (2h battery, £10/MWh wear, five random seeds where the error is random): shifting every hour of a day by the same amount keeps 99.9% of the value, which is close to a sanity check since the hour order is unchanged; noise that is correlated from hour to hour (AR(1), rho 0.8) keeps 59-62%; flattening peaks toward the daily mean keeps 29%; independent hourly noise keeps 2-7%. Independent noise is the least realistic case, so the AR(1) row is the better guide. These forecasts are built from the true prices, so the shares are upper bounds for a real model with the same MAE, and the timing structure only reaches an MAE of 7.9 in GB.
 4. **Wear cost makes forecasts matter more.** In 2026, as the cost rises from £0 to £40/MWh, the ridge + wind forecast's share of the perfect-foresight revenue falls from 86% to 62% (84% to 52% in 2025). At £10/MWh the ridge models cycle more than perfect foresight (1.42 against 1.30 cycles a day in 2026), so they pay wear on trades that do not work out. This is not true of every model: LightGBM cycles about as much as perfect foresight.
 5. **Volatile days.** In GB in 2026 the top 10% of days by spread hold 27% of the perfect-foresight value, and every forecast captures a higher share on them (77-89%) than on other days (66-79%). 2025 shows the same (28% of value; 71-91% against 62-80%). It does not carry over fully to Germany, where in 2026 some models did worse on the volatile days. An earlier version pooled the two years.
-6. **Germany**: ridge earns most and has the lowest MAE in both years. In the synthetic test, level errors cost nothing and independent noise costs most (65% kept at MAE 15), while flattened peaks cost far less than in GB (97% kept), probably because German daily spreads are larger (mean €111-156 in 2024-2026) relative to an error of 15. LightGBM lost more ground than ridge from 2025 to 2026 in both markets: in Germany its 2026 revenue was no better than yesterday's price, and in GB its 2026 MAE (22.4) was close to yesterday's (22.7). The cause has not been diagnosed yet; GB prices averaged about £120/MWh in 2026 against £73-81 in 2024-2025, and tree models cannot predict outside the range they were trained on, so that is the first thing to test.
+6. **Germany**: ridge earns most and has the lowest MAE in both years. In the synthetic test, level errors cost nothing and independent noise costs most (65% kept at MAE 15), while flattened peaks cost far less than in GB (97% kept), probably because German daily spreads are larger (mean €111-156 in 2024-2026) relative to an error of 15. LightGBM lost more ground than ridge from 2025 to 2026 in both markets: in Germany its 2026 revenue was no better than yesterday's price, and in GB its 2026 MAE (22.4) was close to yesterday's (22.7). The next section explains why.
+
+## Why LightGBM fell behind in 2026
+
+GB prices averaged about £120/MWh in 2026 against £73-81 in 2024-2025. LightGBM was given prices as absolute levels, and the rules it learned at £70-80 did not carry over to £130-200, even though almost none of the 2026 prices were outside the range it had been trained on. The first guess recorded here, that trees cannot predict beyond their training range, was wrong: no GB hour in 2026 was above the training maximum, and in Germany 0.2% of hours were, in one month.
+
+Mean absolute error against ridge (negative is better than ridge):
+
+| LightGBM version | GB 2025 | GB 2026 | GB + wind 2025 | GB + wind 2026 | DE 2025 | DE 2026 |
+|---|---:|---:|---:|---:|---:|---:|
+| As frozen | -5% | +13% | -15% | +10% | +3% | +11% |
+| Only the target relative to yesterday's mean | -2% | +13% | -15% | +7% | +5% | +10% |
+| **Inputs and target relative to yesterday's mean** | -4% | -1% | -15% | -9% | +6% | +2% |
+| The same, divided by yesterday's standard deviation | -5% | -7% | -14% | -13% | +8% | +4% |
+| Absolute-error loss | -9% | -1% | -17% | +3% | -3% | +5% |
+| Refit every week | -4% | +9% | -17% | +2% | +3% | +9% |
+
+- **Changing the inputs is what matters.** Making only the target relative does almost nothing. With relative inputs as well, the loss against ridge disappears in GB and mostly disappears in Germany.
+- **A controlled test shows the same.** Adding £40/MWh to every 2025 price at forecast time, with training data unchanged, raises the frozen model's error from 14.2 to 16.6 (10.7 to 17.8 with wind) and ridge's from 15.0 to 15.8 (12.6 to 13.4). The relative model is unaffected by construction.
+- **Part of the loss has other sources.** Absolute-error loss also removes much of it, so a few extreme hours pull the squared-error model. Weekly refitting helps a little in most cases and clearly with wind.
+- **Little or no effect:** random seed, dropping the month input, one year of training data. Three years, smaller trees, and trees fitted to ridge residuals recover a small part, or more of it in the wind version for the residual model.
+- **Battery revenue moves too.** In 2026 the share of perfect-foresight revenue goes from 75% to 78-80% in GB, 78% to 84-85% with wind, and 81% to 86-87% in Germany. In GB without wind the smaller gain is not clear of zero (95% interval -£0.2 to £6.7 a day).
+
+These versions were designed after the 2026 scores had been seen, so this explains 2026 and is not a fair test of a better model. On 2025 alone the relative and frozen versions score almost the same, so 2025 would not have revealed the problem. The frozen models and all results above are unchanged. Normalising prices before modelling is standard advice in the forecasting literature (for example Uniejewski, Weron and Ziel 2018); the point here is what ignoring it costs. Run `scripts/diagnose_lgbm.py`; tables are in `results/<market>/diagnosis*.csv`.
 
 Figures: `results/GB/figures/` and `results/DE/figures/`. Full tables: `results/<market>/table_models_*.csv`, `summary.json`.
 
@@ -62,9 +85,10 @@ scripts/select_dev.py     choose model settings on 2025 only, write config/froze
 scripts/run_experiment.py forecasts and battery backtest -> results/<market>/
 scripts/run_synthetic.py  equal-MAE synthetic experiment over several seeds
 scripts/analyse.py        tables, bootstrap, figures, summary.json
+scripts/diagnose_lgbm.py  why LightGBM lost ground in 2026 (exploratory)
 scripts/build_db.py       optional DuckDB copy for SQL exploration (sql/daily_spreads.sql)
 src/batteryquant/         data, features, forecast, battery (MILP), backtest, synthetic
-tests/                    21 tests, including no-leakage checks on prices and wind
+tests/                    22 tests, including no-leakage checks on prices and wind
 docs/METHODS.md           data provenance, assumptions, limits
 docs/GUIDE-ZH.md          Chinese walk-through of every method
 ```

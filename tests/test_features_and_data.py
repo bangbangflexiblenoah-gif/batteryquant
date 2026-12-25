@@ -117,3 +117,17 @@ def test_wind_features_for_day_d_do_not_change_when_later_days_change():
     b = X2[X2["delivery_date"] == D].reset_index(drop=True)
     pd.testing.assert_frame_equal(a, b)
     assert len(days) > 30
+
+
+def test_relative_forecast_follows_a_price_shift():
+    """Raising every price by the same amount must raise the relative model's forecast by that amount."""
+    from batteryquant.diagnose import Variant
+    rng = np.random.default_rng(0)
+    days = pd.date_range("2024-01-01", periods=150)
+    grid = pd.DataFrame(80 + 20 * np.sin(np.arange(24) / 4) + rng.normal(0, 10, (150, 24)), index=days, columns=range(24))
+    X, up = build_features(grid), build_features(grid + 50)
+    target = pd.date_range("2024-05-01", periods=5)
+    v = Variant(kind="relative", train_days=100, params={"n_estimators": 20})
+    assert np.allclose(v.predict(X, target, up), v.predict(X, target) + 50)
+    frozen = Variant(train_days=100, params={"n_estimators": 20})
+    assert not np.allclose(frozen.predict(X, target, up), frozen.predict(X, target) + 50, atol=5)

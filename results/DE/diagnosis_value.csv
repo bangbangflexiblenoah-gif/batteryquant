@@ -1,0 +1,6 @@
+forecast,share_of_perfect_pct_2025,share_of_perfect_pct_2026,net_minus_frozen_2026_per_day,low,high
+frozen,88.1,81.3,,,
+perfect,100.0,100.0,,,
+relative and scaled,88.9,87.4,15.11,6.95,24.65
+relative inputs and target,88.3,85.9,11.31,3.34,19.96
+ridge,89.3,88.6,,,
