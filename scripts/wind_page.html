@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>BatteryQuant · Wind forecast value</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#172c36;--line:#d8e0df;--paper:#f5f7f5;--green:#006b63;--rust:#aa412a;--muted:#50646b;--accent:#aaf1cf}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.6 'Segoe UI','Microsoft YaHei UI',sans-serif;font-variant-numeric:tabular-nums}
+main,header,footer{width:min(1240px,93%);margin:auto}
+header,.row,.choices,.heading,.stats,.key,.step,.brand,.selectors{display:flex;align-items:center;gap:12px}
+header,.row,.heading{justify-content:space-between}
+header{padding:16px 0;border-bottom:1px solid var(--line)}
+.brand{font-weight:750;font-size:21px;letter-spacing:-.7px}.brand svg{width:36px}
+.brand small{letter-spacing:1px;color:var(--green);font-weight:600;font-size:12px}
+button,select,input,textarea{font:inherit;color:inherit;background:white;padding:7px 11px;border:1px solid #c9d3d3;border-radius:7px}
+button,select{cursor:pointer;font-size:14px}button{font-weight:600}button:hover,select:hover{border-color:var(--green)}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,#plot:focus-visible{outline:3px solid #438fff;outline-offset:2px}
+.primary{background:var(--ink);color:white;border:1px solid var(--ink)}
+h1,h2,h3,p,figure{margin:0}
+h1{font-size:clamp(26px,3vw,40px);line-height:1.18;letter-spacing:-.035em;max-width:760px}
+h1:lang(zh-CN){letter-spacing:-.03em}
+h2{font-size:20px;line-height:1.35}
+.heading{padding:26px 0 20px;flex-wrap:wrap;align-items:end}
+.heading p{margin-top:9px}
+small,.muted,figcaption,footer,.heading p,.instructions{font-size:13px;color:var(--muted)}
+.selectors{flex-wrap:wrap;gap:8px}.selectors label,.lab label{font-size:12px;font-weight:600;color:var(--muted)}
+select{display:block;color:var(--ink);margin-top:4px}
+.stats{align-items:stretch;background:#152f39;color:white;border-radius:12px;padding:20px 0;margin-bottom:16px;gap:0}
+.stats article{flex:1;padding:0 24px}
+.stats article+article{border-left:1px solid #46636b}.stats small{color:#c2d7d8;font-size:13px}
+.stats strong{display:block;color:var(--accent);font-size:clamp(25px,2.25vw,35px);line-height:1.4;letter-spacing:-.025em;font-weight:600}
+.stats article:last-child strong{color:#ffb699}
+.explorer{display:grid;grid-template-columns:minmax(0,2.25fr) minmax(305px,1fr);border-radius:12px;border:1px solid var(--line);background:white}
+.chart,aside,.lab{padding:22px;min-width:0}
+aside{background:#fbfcfa;border-left:1px solid var(--line);border-radius:0 12px 12px 0}
+#plot{width:100%;height:310px;position:relative;cursor:crosshair;margin-top:7px}
+#plot svg{display:block;overflow:visible;width:100%;height:100%}
+#plot text{fill:#536975;font-size:12px}#plot .tag{fill:#415863;font-size:11px}
+#pop{position:absolute;box-shadow:0 3px 18px #1f313728;background:var(--ink);color:white;padding:7px 11px;border-radius:6px;pointer-events:none;font-size:12px;white-space:pre-line;z-index:2}
+.key{flex-wrap:wrap;gap:5px;margin-top:10px}
+.key button{display:inline-flex;align-items:center;gap:6px;font-weight:400;padding:5px 8px;font-size:12px;border:1px solid transparent}
+.key button[aria-pressed=true]{background:#edf5f3;border-color:#91bfb7;font-weight:600}
+.key i{width:10px;height:10px;border-radius:50%}
+figcaption{margin-top:9px}.step{gap:4px}.step button{font-size:20px;line-height:1.2;padding:5px 11px}
+#date{display:block;width:100%;margin:14px 0;font-size:17px;font-weight:600}
+table{border-collapse:collapse;table-layout:fixed;width:100%;font-size:14px}
+td,th{padding:10px 0;text-align:right;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-size:12px;font-weight:500}td:first-child,th:first-child{text-align:left;width:40%}
+#story{padding:14px 15px;margin:16px 0 13px;border-left:3px solid var(--green);background:#e7f4ef;font-size:14px}
+#story.bad{border-color:var(--rust);background:#fdf0e9}
+#pf{font-size:13px}
+#case{border-radius:12px;padding:18px 22px;background:white;border:1px solid var(--line);margin-top:16px}
+#case p{font-size:14px;margin:9px 0}#case td,#case th{padding:6px 3px;white-space:nowrap;width:auto}
+#case table{min-width:630px;table-layout:auto}#case tr.highlight{background:#fff0e8}
+#case .scroll{overflow:auto}#case[hidden]{display:none}
+.lab{margin:16px 0;background:white;border-radius:12px;border:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr;gap:30px}
+.lab p{font-size:14px;margin-top:10px}.inputs{margin:15px 0;display:flex;flex-wrap:wrap;gap:12px}
+.inputs input{display:block;width:100px;font-size:16px;margin-top:4px}
+#margin{font-weight:600;color:var(--green)}#feeResult{display:block;font-weight:600;color:var(--green);margin-top:6px}
+textarea{display:block;width:100%;resize:vertical;min-height:86px;font-size:14px;margin:12px 0}
+#exportNote{font-size:13px}details{padding:14px 0;border-bottom:1px solid var(--line);font-size:14px}summary{font-weight:600;cursor:pointer}details p{margin-top:10px}
+footer{padding:18px 0 28px}footer a{color:var(--green)}
+@media(max-width:980px){.explorer{grid-template-columns:1fr}aside{border-left:none;border-top:1px solid var(--line)}.stats article{padding:0 16px}.heading{gap:16px}}
+@media(max-width:680px){header{gap:4px}.brand{font-size:17px;gap:6px}.brand small{display:none}.choices{gap:5px}.choices button{padding:6px 8px;font-size:12px}
+ .stats{display:grid;grid-template-columns:1fr 1fr;padding:13px 0;row-gap:13px}.stats article{padding:0 10px}.stats article:nth-child(3){border-left:none}.stats strong{font-size:21px}.stats small{font-size:11px}
+ .lab{grid-template-columns:1fr}.chart,aside,.lab{padding:15px}.heading{padding:18px 0 15px}.heading p{font-size:12px}
+ .selectors{gap:5px;width:100%}.selectors label{flex:auto}select{width:100%;font-size:13px;padding:7px 5px}
+ h2{font-size:17px}.key button{font-size:11px;padding:4px}#plot{height:270px}#plot text,#plot .tag{font-size:10px}
+ .row{gap:6px;flex-wrap:wrap}.row small{font-size:11px}figcaption{font-size:12px}
+}
+</style>
+</head>
+<body>
+<header>
+<div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#152f39"/><path stroke="#97ecc7" stroke-width="3.3" fill="none" d="M7 21h7l4-11 5 20 4-12h6"/></svg>BatteryQuant <small>GB / 01</small></div>
+<div class="choices"><button id="lang">EN</button><button class="primary" id="export" data-t="csv"></button></div>
+</header>
+<main>
+<div class="heading">
+<div><h1 data-t="title"></h1><p id="subtitle"></p></div>
+<div class="selectors">
+<label><span data-t="period"></span><select id="period"><option value="test_2026">2026</option><option value="dev_2025">2025</option></select></label>
+<label><span data-t="model"></span><select id="model"><option value="ridge">Ridge</option><option value="lgbm">LightGBM</option></select></label>
+<label><span data-t="asset"></span><select id="battery"></select></label>
+</div>
+</div>
+<div class="stats" id="stats"></div>
+<section class="explorer">
+<figure class="chart">
+<div class="row"><h2 data-t="plot"></h2><small data-t="axisY"></small></div>
+<div id="plot" tabindex="0" role="slider" aria-valuemin="1"><svg id="svg" aria-hidden="true"></svg><span id="pop" hidden></span></div>
+<div id="key" class="key"></div>
+<figcaption><span data-t="hint"></span> <span id="scale"></span></figcaption>
+</figure>
+<aside>
+<div class="row"><h2 data-t="inspect"></h2><div class="step"><button id="prev">‹</button><button id="next">›</button></div></div>
+<input type="date" id="date">
+<table id="ledger"></table>
+<div id="story" aria-live="polite"></div>
+<div class="muted" id="pf"></div>
+</aside>
+</section>
+<section id="case">
+<div class="row"><h2 data-t="caseTitle"></h2><small>2026-01-01 · Ridge · 2 MWh · £10/MWh</small></div>
+<p data-t="caseText"></p>
+<details><summary data-t="hours"></summary><div class="scroll"><table id="hours"></table></div>
+<p data-t="read"></p></details>
+</section>
+<section class="lab">
+<article><h2 data-t="example"></h2><p data-t="sample"></p>
+<div class="inputs"><label><span data-t="shift"></span><input id="shift" min="-20" max="100" type="number" value="15"></label>
+<label><span data-t="eff"></span><input id="eff" min="50" max="100" type="number" value="88"></label>
+<label><span data-t="cost"></span><input id="cost" min="0" max="100" type="number" value="10"></label></div>
+<p id="margin" aria-live="polite"></p><p class="muted" data-t="explain"></p>
+</article>
+<article><h2 data-t="make"></h2><p data-t="makeText"></p>
+<div class="inputs"><label><span data-t="fee"></span><input type="number" id="fee" min="0" max="100000" step="0.01" value="0"></label><span id="feeResult"></span></div>
+<textarea id="note"></textarea>
+<div class="row"><button id="exportNote" data-t="save"></button><small data-t="privacy"></small></div>
+</article>
+</section>
+<details><summary data-t="methods"></summary><p data-t="scope"></p><p data-t="technical"></p><p id="sensitivity"></p><p id="hash"></p></details>
+</main>
+<footer>Low Carbon Contracts Company · IMRP actuals · Contains public sector information licensed under the <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/">Open Government Licence v3.0</a>. Contains BMRS data © Elexon Limited copyright and database right 2023–2026. <a href="https://www.elexon.co.uk/bsc/data/balancing-mechanism-reporting-agent/copyright-licence-bmrs-data/">BMRS licence</a>.</footer>
+<script>
+'use strict';
+const study=__STUDY__;
+const $=id=>document.getElementById(id);
+const copy={
+ caseTitle:['这一天，差额来自哪些小时？','Where did the difference come from?'],
+ caseText:['17:00 实际参考价为 £85.49/MWh。基准方案放出 1 MWh，扣除 £10 退化成本后得到 £75.49。加风电版当时没有放电，20:00 和 21:00 才在更低的价格下放电。逐小时合计，两套方案的净额相差 £97.56。','At 17:00 the reference price was £85.49/MWh. The base plan discharged 1 MWh, earning £75.49 after wear. The wind version waited until 20:00 and 21:00 to sell at lower prices. Across all hours the shortfall was £97.56.'],
+ hours:['打开 24 小时对账表，自己算一遍','Inspect the 24-hour ledger'],
+ read:['净电量为放电减充电。正值表示卖电。时段收入为参考价乘净电量，再扣除放电量乘 £10/MWh。电池跨小时保持能量平衡，不能单独拿掉某个时段。表内显示值经过舍入。','Net energy equals discharge minus charge. Multiply by the reference price and deduct £10/MWh of discharge. Energy balance links hours, so dropping a single trade may be infeasible. Values shown are rounded.'],
+ csv:['导出 CSV','Export CSV'],title:['电价预测更准，电池就赚得更多吗？','Does better forecasting pay?'],
+ period:['交付年','Year'],model:['模型家族','Family'],asset:['容量 · 放电损耗成本','Capacity · wear per MWh'],
+ plot:['风电预报带来的变化','Adding a wind forecast'],axisY:['纵轴 · 模拟净收入增量 (£/日)','Y · Change in simulated net (£/day)'],
+ axisX:['电价 MAE 降幅 (£/MWh)   →','Reduction in price MAE (£/MWh)   →'],
+ inspect:['拆开一天看','One day in detail'],prev:['上一个样本','Previous sample'],next:['下一个样本','Next sample'],
+ hint:['每点代表一个交付日。点图例筛选，选点或用方向键逐日查看。上方统计和导出始终覆盖整段日期。','One dot per delivery day. Filter with the legend. Click a point or use arrow keys. Totals and CSV always cover the full period.'],
+ example:['两小时手算 · 同样价差，还会充电吗？','Two hours · Same spread, same trade?'],
+ sample:['教学假设，实际先买后卖价为 £10 和 £23/MWh。可选择不动，或第一小时充入 1 MWh，第二小时卖掉扣除损耗后的电量。先按预测决定，再按实际价结算。','Toy prices of £10 and £23/MWh. Choose between idling and buying 1 MWh then selling the energy left after losses. Decide on forecasts and settle at the original prices.'],
+ shift:['预测平移 £/MWh','Forecast shift £/MWh'],eff:['往返效率 %','Round trip %'],cost:['放电成本 £/MWh','Wear £/MWh'],
+ explain:['试着将平移从 15 改成 0，再把效率改为 100%。利润 = 效率 × (卖价 − 放电成本) − 买价。仅当预计利润为正时执行。这里的参数只影响手算例子。','Try changing the shift from 15 to 0, then the efficiency to 100%. Margin = efficiency × (sell price − wear) − buy price. Trade only above zero. These settings affect the toy case only.'],
+ make:['写一条你能复核的结论','Record your own finding'],
+ makeText:['假设获取风电预报每天另付一笔费用。先猜多高的费用会抵消收益，再看结果。换成另一种电池，记录判断是否改变。','Set a hypothetical daily forecast fee. Guess the break-even fee first. Does your conclusion survive a change of battery?'],
+ fee:['假设费用 £/日','Scenario fee £/day'],save:['保存实验笔记 .md','Save notes .md'],
+ privacy:['仅本地导出，刷新会清空','Local export · unsaved text clears on reload'],
+ prompt:['我的假设 / 改动 / 复算过程 / 局限…','My hypothesis / change / calculation / limitation…'],
+ methods:['实验口径、局限与来源','Design, limits and sources'],
+ scope:['同日比较同一模型家族的两个冻结版本。两者分别在 2025 年选参，加入风电预报的版本使用交付前一日 08:00 UTC 前或当时已发布的预报。结果反映两套流程的差异，无法单独归因于风电。2026 年的结果已被查看，本分析属于事后探索。','Two frozen pipelines from each family were tuned separately on 2025. The additional wind features use forecasts issued by 08:00 UTC on the previous day. Differences cannot be attributed solely to wind. This analysis was designed after 2026 results had been seen.'],
+ technical:['按当地交付日配对，含 23/25 小时日，每日等权。模拟 1 MW、88% 往返效率、每日首尾 50% 电量。假设全部按 GB 日前参考价成交，只扣放电损耗成本。两项日差值中任一绝对值不超过 0.01（各自单位），归为接近持平。均值和金额使用全部天数。95% 区间针对日均增量，按连续 7 天分块有放回抽样 4,000 次，不代表未来收益范围。','Local delivery days including 23/25-hour days are weighted equally. A 1 MW battery with 88% round-trip efficiency starts and ends each day half full. Assumes all trades clear at the GB day-ahead reference price, deducting wear only. If either daily difference is within 0.01 of zero in its own unit, the day is near a tie. Means and totals use all days. A 95% interval for the mean uses 4,000 resamples of consecutive 7-day blocks. It is not a prediction interval.'],
+ all:['全部','All'],both_better:['两项都改善','Both improve'],accuracy_only:['更准但少赚','Better MAE, lower net'],value_only:['更差却多赚','Worse MAE, higher net'],both_worse:['两项都下降','Both worsen'],neutral:['接近持平','Near tie'],
+ lower:['误差下降','MAE down'],higher:['净收入提高','Net up'],down:['净收入降低','Net down'],worse:['误差上升','MAE up'],
+ start:['基准','Base'],wind:['加风电','+ wind'],net:['模拟净收入','Simulated net'],change:['差值','Difference'],perfect:['完全预知上限','Perfect foresight'],
+ wrong:['更准但少赚的天数','Lower error, lower income'],delta:['累计模拟增量','Total simulated change'],daily:['日均增量','Mean change per day'],average:['日均电价 MAE','Mean daily price MAE'],median:['中位数','Median'],
+ trade:['执行交易','Trade'],idle:['不交易','Idle'],input:['请在范围内填写数字','Enter a valid number']
+};
+let zh=true,panel,points=[],chosen=0,filter='all',mapped=[];
+const types=['both_better','accuracy_only','value_only','both_worse','neutral'];
+const colours=['#007f70','#cf5533','#336cb6','#9a6aa7','#959e9e'];
+const t=k=>copy[k][zh?0:1];
+const f=(v,d=2)=>Number(v).toLocaleString('en-GB',{minimumFractionDigits:d,maximumFractionDigits:d});
+const gbp=v=>(v<0?'−':'')+'£'+f(Math.abs(v));
+const signed=v=>(v>0?'+':'')+gbp(v);
+const delta=(a,b)=>Number((a-b).toFixed(5));
+const dateAt=i=>new Date(Date.parse(panel.start+'T00:00:00Z')+i*86400000).toISOString().slice(0,10);
+function quadrant(x,y){
+  if(Math.abs(x)<=.01||Math.abs(y)<=.01)return 4;
+  return (x<0?2:0)+(y<0?1:0);
+}
+function metrics(){
+  const s=panel.stats;
+  $('subtitle').textContent='GB  /  '+(s.period==='dev_2025'?(zh?'开发期':'Development'):(zh?'已评分样本':'Scored sample'))+
+    '  ·  '+panel.start+' — '+dateAt(s.days-1)+'  ·  '+s.days+(zh?' 天':' days')+'  ·  1 MW / 88%';
+  const tiles=[
+    [t('average'),f(s.mae_base)+' → '+f(s.mae_wind),'£/MWh · '+(zh?'基准 → 加风电':'Base → + wind')],
+    [t('delta'),signed(s.sum_gbp),s.days+(zh?' 天合计，未年化':' days, no annualisation')],
+    [t('daily'),signed(s.mean_gbp_day),'95% CI  '+gbp(s.ci_low_gbp_day)+' … '+gbp(s.ci_high_gbp_day)],
+    [t('wrong'),s.accuracy_only+' / '+s.days_lower_mae,(zh?'分母为误差下降的天数':'Of days with lower MAE')]
+  ];
+  $('stats').innerHTML=tiles.map(([h,v,l])=>'<article><small>'+h+'</small><strong>'+v+'</strong><small>'+l+'</small></article>').join('');
+  $('sensitivity').textContent=(zh?'改用 14 天分块的日均增量区间 ':'14-day block interval for the mean ')+gbp(s.block14_low)+' … '+gbp(s.block14_high)+'. '+t('median')+' '+signed(s.median_gbp_day)+'.';
+  $('hash').textContent='SHA-256 · '+Object.entries(study.hashes).map(([k,v])=>k+' '+v.slice(0,12)).join(' / ');
+}
+function legend(){
+  const s=panel.stats;
+  $('key').innerHTML=['all',...types].map((k,i)=>'<button data-filter="'+k+'" aria-pressed="'+(filter===k)+'">'+(i?'<i style="background:'+colours[i-1]+'"></i>':'')+t(k)+' <b>'+(i?s[k]:s.days)+'</b></button>').join('');
+}
+function visible(p){return filter==='all'||types[p.q]===filter;}
+function chooseFilter(k){
+  if(!points.some(p=>k==='all'||types[p.q]===k))return;
+  filter=k;
+  const choices=points.filter(visible);
+  chosen=choices.includes(points[chosen])?chosen:choices[0].i;
+  legend();inspect();draw();
+}
+function scenario(){
+  panel=study.panels.find(({stats:s})=>s.period===$('period').value&&s.model===$('model').value&&s.battery===$('battery').value);
+  points=panel.values.map(([a,b,c,d,pf],i)=>{
+    const x=delta(a,b),y=delta(d,c);
+    return {i,a,b,c,d,pf,x,y,q:quadrant(x,y),date:dateAt(i)};
+  });
+  filter='all';
+  // A deliberately selected counterexample, never a representative-day claim.
+  const counterexamples=points.filter(p=>p.q===1);
+  chosen=(counterexamples.length?counterexamples:points).reduce((a,b)=>a.y<b.y?a:b).i;
+  $('date').min=panel.start;$('date').max=points.at(-1).date;
+  metrics();legend();inspect();draw();fees();
+}
+function inspect(){
+  const p=points[chosen];
+  $('case').hidden=!(p.date==='2026-01-01'&&panel.stats.model==='ridge'&&panel.stats.battery==='2h_deg10');
+  $('date').value=p.date;
+  const tr=(k,a,b)=>'<tr><td>'+k+'</td><td>'+a+'</td><td>'+b+'</td></tr>';
+  $('ledger').innerHTML='<thead><tr><th>1 MW</th><th>'+t('start')+'</th><th>'+t('wind')+'</th></tr></thead><tbody>'+
+    tr('MAE · £/MWh',f(p.a),f(p.b))+tr(t('net'),gbp(p.c),gbp(p.d))+'</tbody>';
+  $('story').className=p.y<-.01?'bad':'';
+  const extreme=points.filter(v=>v.q===1).every(v=>v.y>=p.y)&&p.q===1;
+  $('story').textContent=t(types[p.q])+' · '+signed(p.y)+' '+(zh?'。MAE 降幅 ':' · MAE reduction ')+f(p.x)+' £/MWh.'+
+    (extreme?(zh?' 这是更准却少赚组中减收最多的一天。':' This is the largest shortfall among lower-error days.'):'');
+  $('pf').textContent=t('perfect')+' '+gbp(p.pf)+' · '+(zh?'与上限相差 ':'Wind gap ')+gbp(p.pf-p.d);
+  $('plot').setAttribute('aria-valuemax',points.length);
+  $('plot').setAttribute('aria-valuenow',p.i+1);
+  $('plot').setAttribute('aria-valuetext',p.date+' '+$('story').textContent);
+}
+function draw(){
+  const w=$('plot').clientWidth,h=$('plot').clientHeight;
+  if(!w)return;
+  // An odd transformation preserves signs and retains large price spikes.
+  function axis(field,start,end,unit){
+    const z=v=>Math.asinh(v/unit);
+    const limit=Math.max(unit,...points.map(p=>Math.abs(p[field])));
+    const mid=(start+end)/2;
+    const pos=v=>mid+z(v)/z(limit)*(end-start)*.465;
+    const ticks=[0];let last=mid;
+    for(const m of [1,2,5,10,20,50,100,200,500,1000]){
+      if(m>limit||Math.abs(pos(m)-last)<(field==='x'?34:21))continue;
+      ticks.push(-m,m);last=pos(m);
+    }
+    return {pos,ticks,mid};
+  }
+  const l=40,r=w-11,top=9,b=h-51;
+  const xx=axis('x',l,r,3),yy=axis('y',b,top,5);
+  const label=(x,y,k,anchor='middle')=>'<text x="'+x+'" y="'+y+'" text-anchor="'+anchor+'">'+k+'</text>';
+  let html='<rect x="'+l+'" y="'+top+'" width="'+(r-l)+'" height="'+(b-top)+'" fill="#f6f9f8"/>';
+  html+='<rect x="'+xx.mid+'" y="'+yy.mid+'" width="'+(r-xx.mid)+'" height="'+(b-yy.mid)+'" fill="#fff3ed"/>';
+  for(const v of xx.ticks)html+='<path d="M'+xx.pos(v)+' '+top+'V'+b+'" stroke="'+(v?'#e1e8e6':'#77918d')+'"/>'+label(xx.pos(v),b+17,v);
+  for(const v of yy.ticks)html+='<path d="M'+l+' '+yy.pos(v)+'H'+r+'" stroke="'+(v?'#e1e8e6':'#77918d')+'"/>'+label(l-6,yy.pos(v)+4,v,'end');
+  html+=label((l+r)/2,h-6,t('axisX'));
+  mapped=points.map(p=>({...p,sx:xx.pos(p.x),sy:yy.pos(p.y)}));
+  for(const p of mapped)html+='<circle cx="'+p.sx+'" cy="'+p.sy+'" r="'+(w<500?3:4)+'" fill="'+colours[p.q]+'" stroke="white" stroke-width=".6" opacity="'+(visible(p)?.77:.06)+'"/>';
+  const c=mapped[chosen];
+  html+='<circle cx="'+c.sx+'" cy="'+c.sy+'" fill="'+colours[c.q]+'" stroke="#142e39" stroke-width="2" r="6"/>';
+  $('svg').innerHTML=html;
+  $('pop').hidden=true;
+}
+function nearest(e){
+  const rect=$('plot').getBoundingClientRect();
+  const dist=p=>Math.hypot(p.sx-e.clientX+rect.left,p.sy-e.clientY+rect.top);
+  return mapped.filter(visible).reduce((a,b)=>dist(a)<dist(b)?a:b);
+}
+function pick(i){chosen=i;inspect();draw();}
+function step(direction){
+  const set=points.filter(visible).map(p=>p.i), j=set.indexOf(chosen);
+  pick(set[(j+direction+set.length)%set.length]);
+}
+$('plot').onpointermove=e=>{
+  const p=nearest(e),box=$('pop');
+  box.textContent=p.date+' · '+t(types[p.q])+'\nMAE ↓ '+f(p.x)+' £/MWh · '+signed(p.y);
+  box.hidden=false;
+  box.style.left=Math.max(0,Math.min(p.sx+10,$('plot').clientWidth-box.offsetWidth))+'px';
+  box.style.top=Math.max(0,p.sy-box.offsetHeight-10)+'px';
+};
+$('plot').onpointerleave=()=>$('pop').hidden=true;
+$('plot').onclick=e=>pick(nearest(e).i);
+$('plot').onkeydown=e=>{
+  if(['ArrowLeft','ArrowRight','ArrowDown','ArrowUp','Home','End'].includes(e.key)){
+    e.preventDefault();
+    if(e.key==='Home'||e.key==='End')pick(points.filter(visible).at(e.key==='Home'?0:-1).i);
+    else step(['ArrowLeft','ArrowDown'].includes(e.key)?-1:1);
+  }
+};
+$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
+$('date').onchange=()=>{
+  const p=points.find(p=>p.date===$('date').value);
+  if(p){filter='all';legend();pick(p.i);}else inspect();
+};
+$('key').onclick=e=>{
+  const b=e.target.closest('button');
+  if(b){chooseFilter(b.dataset.filter);$('key').querySelector('[aria-pressed=true]').focus({preventScroll:true});}
+};
+function valid(ids){return ids.every(id=>$(id).value!==''&&$(id).validity.valid);}
+function fees(){
+  const s=panel.stats;
+  $('feeResult').textContent=valid(['fee'])?(zh?'扣费后增量合计 ':'After-fee change ')+signed(s.sum_gbp-s.days*Number($('fee').value)):t('input');
+}
+function example(){
+  const ids=['shift','eff','cost'];
+  if(!valid(ids)){$('margin').textContent=t('input');return;}
+  const [m,eff,k]=ids.map(id=>Number($(id).value));
+  const expected=eff/100*(23+m-k)-(10+m);
+  const action=expected>1e-9;
+  const realised=action?eff/100*(23-k)-10:0;
+  $('margin').textContent=(zh?'预计交易净额 ':'Expected trade ')+gbp(expected)+' → '+t(action?'trade':'idle')+
+    (zh?' → 实际价复算 ':' → Settled ')+gbp(realised);
+}
+function save(name,text,type){
+  const link=document.createElement('a');
+  link.href=URL.createObjectURL(new Blob([text],{type:type+';charset=utf-8'}));
+  link.download=name;link.click();
+  setTimeout(()=>URL.revokeObjectURL(link.href),3000);
+}
+function id(){
+  const s=panel.stats;return [s.period,s.model,s.battery].join('-');
+}
+$('export').onclick=()=>{
+  const s=panel.stats;
+  const lines=['date_gb,period,model,battery,mae_base_gbp_mwh,mae_wind_gbp_mwh,mae_improvement_gbp_mwh,net_base_gbp,net_wind_gbp,net_change_gbp,perfect_gbp,outcome,source'];
+  for(const p of points)lines.push([p.date,s.period,s.model,s.battery,p.a,p.b,p.x,p.c,p.d,p.y,p.pf,types[p.q],
+    'LCCC IMRP OGL v3.0 / Contains BMRS data © Elexon Limited copyright and database right 2023–2026.'].join(','));
+  save('wind-'+id()+'.csv',lines.join('\r\n')+'\r\n','text/csv');
+};
+$('exportNote').onclick=()=>{
+  const body=['# BatteryQuant GB · '+id(),$('subtitle').textContent,points[chosen].date+' · '+$('story').textContent,
+    $('fee').value+' £/day · '+$('feeResult').textContent,
+    'ΔMAE = MAE(base) − MAE(wind) · ΔNet = net(wind) − net(base)',
+    t('scope'),t('technical'),$('hash').textContent,
+    '## '+(zh?'我的记录':'My notes'),$('note').value,document.querySelector('footer').textContent];
+  save('notes-'+id()+'.md',body.join('\n\n'),'text/markdown');
+};
+$('fee').oninput=fees;
+for(const key of ['shift','eff','cost'])$(key).oninput=example;
+for(const key of ['period','model','battery'])$(key).onchange=scenario;
+function translate(){
+  const heads=zh?['英国时间','参考价 £/MWh','基准 MWh','加风电 MWh','基准净额','加风电净额','差额']:['UK hour','IMRP £/MWh','Base MWh','Wind MWh','Base net','Wind net','Change'];
+  $('hours').innerHTML='<thead><tr>'+heads.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+
+    study.replay.map(r=>'<tr class="'+(r.local_hour===17?'highlight':'')+'">'+[
+      String(r.local_hour).padStart(2,'0')+':00',f(r.actual_gbp_mwh),
+      f(r.base_discharge_mwh-r.base_charge_mwh,3),f(r.wind_discharge_mwh-r.wind_charge_mwh,3),
+      gbp(r.base_net_gbp),gbp(r.wind_net_gbp),signed(r.difference_gbp)].map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody>';
+  document.documentElement.lang=zh?'zh-CN':'en';
+  for(const e of document.querySelectorAll('[data-t]'))e.textContent=t(e.dataset.t);
+  for(const k of ['prev','next','date','plot','note'])$(k).setAttribute('aria-label',t(k==='date'?'inspect':k==='note'?'make':k));
+  $('lang').textContent=zh?'English':'中文';
+  $('note').placeholder=t('prompt');example();
+  $('scale').textContent=zh?'双轴用反双曲正弦刻度，靠近 0 的差异放大，极值全部保留。':'Both axes use asinh scales, expanding the centre without clipping extremes.';
+}
+$('battery').innerHTML=Object.entries(study.assets).map(([key,b])=>'<option value="'+key+'">'+b.energy_mwh+' MWh · £'+b.degradation_per_mwh+'/MWh</option>').join('');
+$('battery').value='2h_deg10';
+$('lang').onclick=()=>{zh=!zh;translate();metrics();legend();inspect();draw();fees();};
+translate();scenario();new ResizeObserver(draw).observe($('plot'));
+</script></body></html>

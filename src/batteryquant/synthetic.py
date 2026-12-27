@@ -1,7 +1,7 @@
 """Controlled forecasts: same average error (MAE), different error *structure*.
 
 Starting from the actual price grid A (days x 24 hours), build forecasts F = A + E where
-E has one of four shapes. Each shape has one strength parameter, calibrated by bisection
+E has one of five shapes. Each shape has one strength parameter, calibrated by bisection
 so the forecast's overall MAE equals a target value. If two forecasts have the same MAE
 but give the battery very different revenue, MAE is not measuring what matters for
 the decision. This is the core of research question A.
@@ -18,9 +18,9 @@ ar1     Gaussian error that is autocorrelated across the hours of a day (AR(1),
 
 Caveats (raised in the methods review, docs/reviews/deepseek-review.md): 'level'
 is close to a sanity check, because a constant shift leaves the hour ranking intact
-and only changes the effective efficiency hurdle; the forecasts are built from the
-actual prices, so their captures are upper bounds for a real forecaster with the
-same MAE; random structures depend on the seed, so they are run over several seeds.
+and changes the effective efficiency hurdle. These constructed cases do not bound
+the performance of a real forecaster with the same MAE. The upper benchmark is
+perfect foresight under identical constraints. Random cases use multiple seeds.
 """
 from __future__ import annotations
 

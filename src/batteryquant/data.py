@@ -110,11 +110,19 @@ def load_gb_exogenous(raw_dir: pathlib.Path | None = None) -> pd.DataFrame:
     r = pd.read_csv(raw_dir / "gb_elexon_forecasts_d1_0800utc.csv")
     r = r[r["series"] == "wind"].copy()
     pub = pd.to_datetime(r["publish_utc"], utc=True)
-    cutoff = pd.to_datetime(r["delivery_date"]).dt.tz_localize("UTC") - pd.Timedelta(hours=16)  # D-1 08:00 UTC
+    r["start_utc"] = pd.to_datetime(r["start_utc"], utc=True)
+    local_start = r["start_utc"].dt.tz_convert("Europe/London")
+    delivery = local_start.dt.tz_localize(None).dt.normalize()
+    if r.empty or pub.isna().any() or delivery.isna().any():
+        raise ValueError("missing wind publication or start time")
+    if not delivery.eq(pd.to_datetime(r["delivery_date"])).all():
+        raise ValueError("wind delivery_date disagrees with the UK start time")
+    # Derive D from the actual delivery instant. A mislabelled date cannot extend the cutoff.
+    cutoff = delivery.dt.tz_localize("UTC") - pd.Timedelta(hours=16)
     if (pub > cutoff).any():
         raise ValueError("found a wind forecast published after 08:00 UTC on D-1")
-    r["start_utc"] = pd.to_datetime(r["start_utc"], utc=True)
-    r = r.drop_duplicates("start_utc", keep="last")
+    if r["start_utc"].duplicated().any():
+        raise ValueError("duplicate hourly wind forecast in latest-issue snapshot")
     out = pd.DataFrame({"start_utc": r["start_utc"].to_numpy(), "wind_fc": r["mw"].to_numpy(dtype=float)})
     out["start_utc"] = pd.to_datetime(out["start_utc"], utc=True)
     local = out["start_utc"].dt.tz_convert("Europe/London")
