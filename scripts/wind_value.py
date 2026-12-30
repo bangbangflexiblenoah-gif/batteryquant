@@ -26,7 +26,9 @@ def build(folder: Path):
             raise ValueError("delivery dates do not match the run")
     data = {"hashes": {}, "panels": [], "assets": info["batteries"]}
     for name in ("run_info.json", "backtest.csv", "errors.csv"):
-        data["hashes"][name] = hashlib.sha256((folder / name).read_bytes()).hexdigest()
+        # Match the LF bytes in a public checkout even if the generator wrote CRLF.
+        canonical = (folder / name).read_bytes().replace(b"\r\n", b"\n")
+        data["hashes"][name] = hashlib.sha256(canonical).hexdigest()
     rows = []
     for family in FAMILIES:
         for battery, settings in info["batteries"].items():

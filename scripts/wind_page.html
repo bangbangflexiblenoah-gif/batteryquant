@@ -183,7 +183,7 @@ function metrics(){
   ];
   $('stats').innerHTML=tiles.map(([h,v,l])=>'<article><small>'+h+'</small><strong>'+v+'</strong><small>'+l+'</small></article>').join('');
   $('sensitivity').textContent=(zh?'改用 14 天分块的日均增量区间 ':'14-day block interval for the mean ')+gbp(s.block14_low)+' … '+gbp(s.block14_high)+'. '+t('median')+' '+signed(s.median_gbp_day)+'.';
-  $('hash').textContent='SHA-256 · '+Object.entries(study.hashes).map(([k,v])=>k+' '+v.slice(0,12)).join(' / ');
+  $('hash').textContent='SHA-256 (LF) · '+Object.entries(study.hashes).map(([k,v])=>k+' '+v.slice(0,12)).join(' / ');
 }
 function legend(){
   const s=panel.stats;

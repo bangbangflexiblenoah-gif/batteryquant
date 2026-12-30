@@ -52,6 +52,6 @@ python -c "import duckdb,pathlib; print(duckdb.sql(pathlib.Path('sql/wind_value.
 python -m pytest -q
 ```
 
-The ledger export protects existing files. Run the first command without `--check` to rebuild the HTML and 28-row summary. Browser tests are optional and require `playwright-core` plus installed Chrome or Edge. Use `node tests/browser.cjs` and set `TEST_BROWSER=msedge` to select Edge.
+The explorer reports SHA-256 digests for three text inputs after converting CRLF to LF. This matches the Git checkout on Windows and Linux. Other byte changes remain visible. The ledger export protects existing files. Run the first command without `--check` to rebuild the HTML and 28-row summary. Browser tests are optional and require `playwright-core` plus installed Chrome or Edge. Use `node tests/browser.cjs` and set `TEST_BROWSER=msedge` to select Edge.
 
 Contains public sector information licensed under the Open Government Licence v3.0. Source: Low Carbon Contracts Company, IMRP actuals. Contains BMRS data © Elexon Limited copyright and database right. AI-assisted analysis.

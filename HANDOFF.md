@@ -1,5 +1,9 @@
 # Handoff
 
+## Reproducing the public explorer · 2026-12-30
+
+A fresh checkout exposed a mismatch between generated CRLF input files and Git's LF copies. The explorer now hashes LF-normalised text. The regression suite checks both line endings against the committed page. The calculation and hourly schedules are unchanged. Run the suite and `python scripts/wind_value.py --check` in a fresh Python 3.12 environment. The [paired GB study](https://github.com/bangbangflexiblenoah-gif/gb-forecast-storage-lab) pins the earlier model revision. Its input loader canonicalises text independently.
+
 ## Matched forecast value and learning lab · 2026-12-27
 
 - Start with [the example](docs/WIND-VALUE.md), [offline bilingual page](docs/wind-value.html), [notebook](notebooks/wind-value.ipynb) or [DuckDB replication](sql/wind_value.sql). The private study index stays outside the public repository. Codex implemented this update with AI-assisted review. Student exercises are unclaimed.
